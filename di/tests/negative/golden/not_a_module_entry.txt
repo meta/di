@@ -1,0 +1,2 @@
+di: `int` is not a module entry in `di_diag_test::BadEntryModule`
+  fix:  list `di::Bind`, `di::Instance`, `di::Roots`, `di::SyncOnly` or a module

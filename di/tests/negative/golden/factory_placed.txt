@@ -1,0 +1,2 @@
+di: the binding for `di::Factory<di::Owned<di_diag_test::IConn>(di_diag_test::Endpoint)>` is a `di::Factory` and has `di::Blocking`; its products are built on the thread that calls it
+  fix:  remove `di::Blocking`

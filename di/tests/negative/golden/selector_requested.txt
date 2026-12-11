@@ -1,0 +1,2 @@
+di: `di_diag_test::Audit` requests `di::SelectorOf<di_diag_test::IFoo>`, which only its `di::Select` reads
+  fix:  read the choice with `get<di::SelectorOf<di_diag_test::IFoo>>()` on the container

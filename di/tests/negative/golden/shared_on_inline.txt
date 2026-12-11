@@ -1,0 +1,2 @@
+di: `di_diag_test::I<0>` is `di::Inline` in `di_diag_test::InlineGetModule`: it has no shared getter
+  fix:  use `get<di_diag_test::I<0>>()`

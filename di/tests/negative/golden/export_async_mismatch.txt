@@ -1,0 +1,2 @@
+di: export `di_diag_test::ICache` of `di_diag_test::Unit` builds asynchronously (`di_diag_test::Cache` is a `di::CoFn`), but its summary does not say `di::Async`
+  fix:  `di::Export<di_diag_test::ICache, di_diag_test::Cache, di::Async>`

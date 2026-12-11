@@ -1,0 +1,2 @@
+di: `di::SelectorOf<di_diag_test::IFoo>` is a selector: there is no auto-mock
+  fix:  `c.override<di::SelectorOf<di_diag_test::IFoo>>(std::make_shared<di::Choice>(di::Choice{index}))`

@@ -1,0 +1,2 @@
+di: `di_diag_test::Unit` exports `di_diag_test::IFoo`, which it does not bind
+  fix:  bind `di_diag_test::IFoo` in `di_diag_test::Unit`, or drop its `di::Export`

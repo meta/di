@@ -1,0 +1,2 @@
+di: an enclosing module overrides `di_diag_test::IHandler` of scope `di_diag_test::RequestScope` as `di::Inline`, but the scope binds it as shared
+  fix:  give the override the same kind as the scope's binding (`di::Transient`, `di::Inline`, `di::Absent` or shared)

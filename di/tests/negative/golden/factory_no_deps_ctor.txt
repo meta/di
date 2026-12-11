@@ -1,0 +1,2 @@
+di: `di_diag_test::Conn` has no constructor `Conn(Conn::Deps, di_diag_test::Endpoint)` for `di::Factory<di::Owned<di_diag_test::IConn>(di_diag_test::Endpoint)>`
+  fix:  declare `using Deps = ...;` and that constructor

@@ -1,0 +1,2 @@
+di: `di_diag_test::Mod` declares `di::SyncOnly` but `di::Factory<di::Owned<di_diag_test::IConn>(di_diag_test::Endpoint)>` counts its products, and its teardown waits for them
+  fix:  remove `di::SyncOnly`, then `co_await c.co_build()` and await teardown with `di::co_withBuilt` or `folly::coro::co_cleanup(std::move(c))`; or declare it as `di::Factory<std::unique_ptr<di_diag_test::IConn>(di_diag_test::Endpoint)>`

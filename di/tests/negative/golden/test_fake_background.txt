@@ -1,0 +1,2 @@
+di: `di_diag_test::FakeStore` requests `di::Background&`, which test fakes cannot
+  fix:  start background work from the test, or keep the real binding with `real<di_diag_test::IStore>()`

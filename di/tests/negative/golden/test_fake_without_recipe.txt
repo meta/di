@@ -1,0 +1,2 @@
+di: no recipe for `di_diag_test::FakeStore`: it is not an aggregate and declares no `using Deps`
+  fix:  declare `using Deps = ...;` and a constructor taking it, or use `di::Ctor<...>` or `di::Fn<&factory>`

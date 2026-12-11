@@ -1,0 +1,2 @@
+di: `di_diag_test::Unit` is separately compiled (it has `di::Export` entries) and its `di::Export<di_diag_test::IFoo, ...>` takes only `di::Needs<...>` and `di::Async`, each at most once
+  fix:  drop the other modifiers

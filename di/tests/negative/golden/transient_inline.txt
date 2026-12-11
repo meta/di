@@ -1,0 +1,2 @@
+di: the binding for `di_diag_test::IToken` is both `di::Transient` and `di::Inline`; a transient object is not stored in the container
+  fix:  remove `di::Inline`

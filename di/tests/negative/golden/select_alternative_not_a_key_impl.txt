@@ -1,0 +1,2 @@
+di: alternative `di_diag_test::Bar` of `di::Select` for `di_diag_test::IFoo` does not implement `di_diag_test::IFoo`
+  fix:  bind only implementations of `di_diag_test::IFoo` as its alternatives

@@ -1,0 +1,2 @@
+di: `di_diag_test::Foo` has no constructor taking 0 to 8 arguments that `di::Probe` can see: none is public, two take the same number of arguments, or a parameter's type converts from anything
+  fix:  name the recipe with `di::Ctor<...>`, or give it one public constructor

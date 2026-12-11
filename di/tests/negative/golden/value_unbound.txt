@@ -1,0 +1,2 @@
+di: `di_diag_test::User` asks for `di_diag_test::Settings` by value, which is not injectable
+  fix:  put plain values in an injected config object, or bind `di_diag_test::Settings` with `di::Transient`

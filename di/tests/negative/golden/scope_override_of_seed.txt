@@ -1,0 +1,2 @@
+di: `di_diag_test::Request` is a seed of scope `di_diag_test::RequestScope`; `di::Override` replaces bindings only
+  fix:  pass a different `di_diag_test::Request` when entering the scope

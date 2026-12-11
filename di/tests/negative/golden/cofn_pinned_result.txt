@@ -1,0 +1,2 @@
+di: `di_diag_test::Pinned` cannot be returned by value from a `di::CoFn` factory: it is not movable
+  fix:  return `folly::coro::Task<std::unique_ptr<di_diag_test::Pinned>>`

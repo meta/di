@@ -1,0 +1,2 @@
+di: `di_diag_test::FooA` is an alternative of `di::Select` for `di_diag_test::IFoo`, not a key
+  fix:  override `di_diag_test::IFoo`, or `di::SelectorOf<di_diag_test::IFoo>` to force a choice

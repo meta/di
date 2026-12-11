@@ -1,0 +1,2 @@
+di: `di_diag_test::MessagingUnit` needs `di_diag_test::IStore`, which `di_diag_test::App` binds as `di::Transient`; a unit's needs must be single objects
+  fix:  bind `di_diag_test::IStore` without `di::Transient`, or move its consumer out of the unit

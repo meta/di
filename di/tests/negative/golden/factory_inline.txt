@@ -1,0 +1,2 @@
+di: the binding for `di::Factory<di::Owned<di_diag_test::IConn>(di_diag_test::Endpoint)>` is a `di::Factory` and has `di::Inline`; a factory is one object of the container and its products belong to their callers
+  fix:  remove `di::Inline`

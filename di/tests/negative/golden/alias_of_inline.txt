@@ -1,0 +1,2 @@
+di: `di::Alias<di_diag_test::IB, di_diag_test::IA>` serves `di_diag_test::IA`, which is `di::Inline`; its key could then be asked for shared ownership
+  fix:  request `di_diag_test::IA&` instead, or remove `di::Inline` from its binding

@@ -1,0 +1,2 @@
+di: `di_diag_test::I<0>` is bound twice in `di_diag_test::Duplicate` (to `di_diag_test::Leaf<0>` and to `di_diag_test::Dep<0, 0>`)
+  fix:  remove one binding, or qualify one key as `di::Named<di_diag_test::I<0>, "name">`

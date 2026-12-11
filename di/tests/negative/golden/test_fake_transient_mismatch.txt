@@ -1,0 +1,2 @@
+di: `di_diag_test::IToken` is `di::Transient` in `di_diag_test::Base`, but its overrideType is not
+  fix:  add `di::Transient` to `overrideType<di_diag_test::IToken, ...>()`

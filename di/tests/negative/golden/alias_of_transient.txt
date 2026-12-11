@@ -1,0 +1,2 @@
+di: `di::Alias<di_diag_test::IAudited, di_diag_test::IToken>` serves `di_diag_test::IToken`, which is `di::Transient`; each request of it makes a new object
+  fix:  bind `di_diag_test::IAudited` with its own `di::Transient` binding

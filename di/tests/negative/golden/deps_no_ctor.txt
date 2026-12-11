@@ -1,0 +1,2 @@
+di: `di_diag_test::DepsNoCtorImpl` declares `using Deps = di_diag_test::Deps0` but no constructor taking it
+  fix:  add a constructor `di_diag_test::DepsNoCtorImpl(di_diag_test::Deps0)`

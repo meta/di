@@ -1,0 +1,28 @@
+[
+  {
+    "file": "fbcode/common/di/benchmarks/probe/Probe.cpp",
+    "directory": ".",
+    "arguments": [
+      "/usr/local/fbcode/platform010/bin/python3.14",
+      "buck-out/v2/art/fbcode/tools/build/buck/wrappers/__fbcc__/x/__fbcc__/fbcc.py",
+      "--cc=fbcode/third-party-buck/platform010/build/llvm-fb/21/bin/clang++",
+      "--target=x86_64-redhat-linux-gnu",
+      "-nostdinc",
+      "-std=gnu++20",
+      "-Werror",
+      "-Ibuck-out/v2/gen/fbcode/folly",
+      "-MD",
+      "-MF",
+      "buck-out/v2/gen/fbcode/common/di/benchmarks/__probe__/Probe.cpp.d",
+      "-o",
+      "buck-out/v2/gen/fbcode/common/di/benchmarks/__probe__/Probe.cpp.o",
+      "-c",
+      "fbcode/common/di/benchmarks/probe/Probe.cpp"
+    ]
+  },
+  {
+    "file": "fbcode/common/di/benchmarks/probe/Other.cpp",
+    "directory": ".",
+    "arguments": ["clang++", "-c", "fbcode/common/di/benchmarks/probe/Other.cpp"]
+  }
+]

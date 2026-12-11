@@ -1,0 +1,2 @@
+di: `di::Project<di_diag_test::IA, di_diag_test::Pair>` serves a member of `di_diag_test::Pair`, which is `di::Inline`; its key could then be asked for shared ownership
+  fix:  request `di_diag_test::Pair&` instead, or remove `di::Inline` from its binding

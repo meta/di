@@ -1,0 +1,2 @@
+di: `di_diag_test::FakeStore` requests shared ownership of `di_diag_test::IClock`, which is `di::Inline` in `di_diag_test::Base`
+  fix:  request `di_diag_test::IClock&`

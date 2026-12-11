@@ -1,0 +1,2 @@
+di: `di_diag_test::I<9>` is not bound in `di_diag_test::Chain`
+  fix:  add `di::Bind<di_diag_test::I<9>, Impl>` to a module of `di_diag_test::Chain`, or query a bound key

@@ -1,0 +1,2 @@
+di: scope `di_diag_test::RequestScope` is entered synchronously (`di::Scope`) but `di_diag_test::Loaded` is built asynchronously (by `di::CoFn<&di_diag_test::load>`)
+  fix:  declare `di::AsyncScope<di_diag_test::RequestScope>`, or give `di_diag_test::Loaded` a synchronous recipe

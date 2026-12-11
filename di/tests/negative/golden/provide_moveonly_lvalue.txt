@@ -1,0 +1,2 @@
+di: di::provide() copies an lvalue, and this type is move-only
+  fix:  di::provide(std::move(x))

@@ -1,0 +1,2 @@
+di: `di::Override<di_diag_test::ClockPolicy, di_diag_test::FakeClock>` in `di_diag_test::App` overrides nothing: no module binds policy `di_diag_test::ClockPolicy`
+  fix:  use `di::BindType<di_diag_test::ClockPolicy, di_diag_test::FakeClock>`

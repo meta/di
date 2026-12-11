@@ -1,0 +1,2 @@
+di: `di::testing::Parent<int>` names `int`, which is not a module
+  fix:  name the module whose `di::Scope<di_diag_test::RequestScope>` declares the scope

@@ -1,0 +1,2 @@
+di: alternative `di_diag_test::Flushing` of `di::Select` for `di_diag_test::IFoo` has an async teardown step (folly::coro::co_cleanup); Select alternatives are torn down synchronously
+  fix:  drop the `co_cleanup` customization, or bind it outside the `di::Select` and select a wrapper that uses it

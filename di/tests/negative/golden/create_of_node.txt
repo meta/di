@@ -1,0 +1,2 @@
+di: `di_diag_test::IToken` is one object of `di_diag_test::Mod`, not `di::Transient`
+  fix:  use `get<di_diag_test::IToken>()`, or bind it with `di::Transient`

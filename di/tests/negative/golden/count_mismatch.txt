@@ -1,0 +1,2 @@
+di: `di_diag_test::Bits` cannot be brace-initialized from exactly its fields
+  fix:  declare every field public and in one class, with no base class that needs its own initializer

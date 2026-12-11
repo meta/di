@@ -1,0 +1,2 @@
+di: export `di_diag_test::IFoo` of `di_diag_test::Unit` may be skipped by the `di::Select` for `di_diag_test::IFeature`
+  fix:  export a key that is always built

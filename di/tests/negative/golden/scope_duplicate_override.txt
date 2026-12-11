@@ -1,0 +1,2 @@
+di: `di_diag_test::IHandler` is overridden twice in `di_diag_test::RequestScope` (with `di_diag_test::OtherHandler` and with `di_diag_test::FakeHandler`)
+  fix:  keep one `di::Override<di_diag_test::IHandler, ...>`

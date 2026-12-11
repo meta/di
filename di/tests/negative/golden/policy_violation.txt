@@ -1,0 +1,2 @@
+di: `di_diag_test::Handler` requests `di_diag_test::IDb&` (bound to `di_diag_test::Db`), which policy `di_diag_test::HandlersDoNotTouchStorage` forbids: handlers reach storage through repositories
+  fix:  change the dependency, or the policy

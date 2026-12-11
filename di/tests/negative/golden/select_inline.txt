@@ -1,0 +1,2 @@
+di: `di::Inline` cannot be combined with `di::Select` (binding of `di_diag_test::IFoo`): the chosen object's type is known only at run time
+  fix:  remove `di::Inline`

@@ -1,0 +1,2 @@
+di: `di_diag_test::IStore` is declared `di::MaySkip` in `di_diag_test::App`, but no `di::Select` can skip it
+  fix:  remove it from `di::MaySkip`

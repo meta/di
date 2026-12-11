@@ -1,0 +1,2 @@
+di: `di_diag_test::IToken` has no virtual destructor, so a `di_diag_test::Token` product held as `std::unique_ptr<di_diag_test::IToken>` would be destroyed in part
+  fix:  declare a virtual destructor in `di_diag_test::IToken`

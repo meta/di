@@ -1,0 +1,2 @@
+di: `di_diag_test::App` contains separately compiled modules (`di_diag_test::StorageUnit`); `di::testing::TestBase` does not support them yet
+  fix:  use `di::Container`

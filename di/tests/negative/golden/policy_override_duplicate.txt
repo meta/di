@@ -1,0 +1,2 @@
+di: policy `di_diag_test::ClockPolicy` is overridden twice in `di_diag_test::App` (with `di_diag_test::FakeClock` and with `di_diag_test::OtherClock`)
+  fix:  keep one `di::Override<di_diag_test::ClockPolicy, ...>`

@@ -1,0 +1,2 @@
+di: `di::On<di_diag_test::I<0>>` needs an executor, but `di_diag_test::I<0>` is not a `folly::Executor`
+  fix:  bind `di_diag_test::I<0>` to a type that derives from `folly::Executor`, or remove the `di::On`

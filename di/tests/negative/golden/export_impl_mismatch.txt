@@ -1,0 +1,2 @@
+di: `di_diag_test::Unit` exports `di_diag_test::IFoo` as `di_diag_test::FooA`, but binds it to `di_diag_test::FooB`
+  fix:  `di::Export<di_diag_test::IFoo, di_diag_test::FooB, ...>`

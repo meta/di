@@ -1,0 +1,2 @@
+di: export `di_diag_test::IFoo` of `di_diag_test::Unit` lists `di_diag_test::IClock` in `di::Needs`, but never reaches it
+  fix:  `di::Export<di_diag_test::IFoo, di_diag_test::Foo>`

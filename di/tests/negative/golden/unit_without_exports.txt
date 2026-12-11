@@ -1,0 +1,2 @@
+di: `di_diag_test::Plain` has no `di::Export` entries, so it is not separately compiled
+  fix:  add `di::Export` entries, or use `di::Container<di_diag_test::Plain>`

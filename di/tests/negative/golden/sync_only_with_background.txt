@@ -1,0 +1,2 @@
+di: `di_diag_test::SyncOnlyBackground` declares `di::SyncOnly` but `di_diag_test::I<0>` uses `di::Background`
+  fix:  remove `di::SyncOnly`, then `co_await c.co_build()` and await teardown with `di::co_withBuilt` or `folly::coro::co_cleanup(std::move(c))`; or stop taking `di::Background&`

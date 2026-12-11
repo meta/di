@@ -1,0 +1,2 @@
+di: `di_diag_test::User` requests `di_diag_test::IToken` by value, but its `di::Transient` binding makes a `di_diag_test::Token`
+  fix:  request `std::unique_ptr<di_diag_test::IToken>`

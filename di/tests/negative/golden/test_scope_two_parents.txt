@@ -1,0 +1,2 @@
+di: a `di::testing::TestBase` takes at most one `di::testing::Parent<...>`
+  fix:  name only the module whose `di::Scope<di_diag_test::RequestScope>` declares the scope

@@ -1,0 +1,2 @@
+di: no `di::testing::MockFor<di_diag_test::IClock>` is visible
+  fix:  include the header that specializes it

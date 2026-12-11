@@ -1,0 +1,2 @@
+di: `di::Override<di_diag_test::IClock, di_diag_test::FakeClock>` in scope `di_diag_test::RequestScope` overrides `di_diag_test::IClock`, which the scope reads from an enclosing module
+  fix:  put the override in a module enclosing the one that binds `di_diag_test::IClock`

@@ -1,0 +1,2 @@
+di: `di::Select` for `di_diag_test::IFoo` has one alternative
+  fix:  bind `di_diag_test::FooA` directly

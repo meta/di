@@ -1,0 +1,2 @@
+di: `di_diag_test::User` requests `di_diag_test::Config` by value, but `di_diag_test::Config` is one object of `di_diag_test::Mod`
+  fix:  request `const di_diag_test::Config&`, or bind it with `di::Transient`

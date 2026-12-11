@@ -1,0 +1,2 @@
+di: `di_diag_test::Missing` is incomplete in `di_diag_test::WithMissing`
+  fix:  include the header that defines `di_diag_test::Missing`

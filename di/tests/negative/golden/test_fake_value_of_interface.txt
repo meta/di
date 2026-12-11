@@ -1,0 +1,2 @@
+di: `di_diag_test::FakeUser` requests `di_diag_test::Token` by value, but its `di::Transient` binding makes a `di_diag_test::SpecialToken`
+  fix:  request `std::unique_ptr<di_diag_test::Token>`

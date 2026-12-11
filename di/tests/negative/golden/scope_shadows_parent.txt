@@ -1,0 +1,2 @@
+di: `di_diag_test::IClock` is bound both in `di_diag_test::App` and in its scope `di_diag_test::RequestScope`
+  fix:  bind it once (qualify one with `di::Named` to keep both); to replace it for a test, put `di::Override<di_diag_test::IClock, Impl>` in a module enclosing `di_diag_test::App`

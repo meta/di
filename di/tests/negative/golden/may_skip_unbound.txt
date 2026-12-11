@@ -1,0 +1,2 @@
+di: `di_diag_test::IMissing` in `di::MaySkip` of `di_diag_test::App` is not bound
+  fix:  bind it, or remove it from `di::MaySkip`

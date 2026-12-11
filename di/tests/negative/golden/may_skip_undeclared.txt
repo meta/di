@@ -1,0 +1,2 @@
+di: `di_diag_test::ICache` may be skipped (only alternative `di_diag_test::FastPath` of `di::Select` for `di_diag_test::IPath` needs it) but is not declared
+  fix:  add `di::MaySkip<di_diag_test::ICache>` to `di_diag_test::App` and read it with `tryGet`

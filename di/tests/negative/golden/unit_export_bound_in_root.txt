@@ -1,0 +1,2 @@
+di: `di_diag_test::IStore` is bound in `di_diag_test::App` (to `di_diag_test::LocalStore`) and exported by the separately compiled `di_diag_test::StorageUnit` (as `di_diag_test::Store`)
+  fix:  remove one of them

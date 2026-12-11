@@ -1,0 +1,2 @@
+di: `di_diag_test::Holder` field 0 is `const std::shared_ptr<di_diag_test::I<0>> &`, a reference that would bind a temporary
+  fix:  declare the field `std::shared_ptr<di_diag_test::I<0>>`, by value

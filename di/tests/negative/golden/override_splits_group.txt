@@ -1,0 +1,2 @@
+di: overriding `di_diag_test::IA` alone splits `di_diag_test::Both`, which also serves `di_diag_test::IB`
+  fix:  override those keys too, or add `di::PerKey` to the override to split the object deliberately

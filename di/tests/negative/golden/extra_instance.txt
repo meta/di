@@ -1,0 +1,2 @@
+di: `di_diag_test::Unrelated` is provided but `di_diag_test::WithInstance` declares no `di::Instance<di_diag_test::Unrelated>`
+  fix:  remove that `di::provide`, or add `di::Instance<di_diag_test::Unrelated>` to a module

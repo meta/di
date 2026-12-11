@@ -1,0 +1,2 @@
+di: `di_diag_test::Outer` is separately compiled (it has `di::Export` entries) and cannot contain the separately compiled `di_diag_test::Inner`
+  fix:  list both in the root, and add `di_diag_test::Inner`'s keys to the `di::Needs` of the exports that use them

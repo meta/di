@@ -1,0 +1,27 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(folly CONFIG)
+
+# di::di
+include("${CMAKE_CURRENT_LIST_DIR}/di-targets.cmake")
+
+# di::di_testing, when the build had googletest and this machine has it too.
+# A consumer that needs it asks for it: find_package(di COMPONENTS testing).
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/di-testing-targets.cmake")
+  find_package(GTest CONFIG QUIET)
+  if(TARGET GTest::gmock)
+    include("${CMAKE_CURRENT_LIST_DIR}/di-testing-targets.cmake")
+    set(di_testing_FOUND TRUE)
+  endif()
+endif()
+check_required_components(di)
+
+if(di_FOUND AND NOT di_FIND_QUIETLY)
+  message(STATUS "Found di: ${PACKAGE_PREFIX_DIR}")
+endif()

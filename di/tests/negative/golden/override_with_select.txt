@@ -1,0 +1,2 @@
+di: the `di::Override` of `di_diag_test::IFoo` in `di_diag_test::App` has a `di::Select` impl; an override cannot add a selector
+  fix:  bind the `di::Select` in place of the original binding, or override `di::SelectorOf<di_diag_test::IFoo>` to force a choice

@@ -1,0 +1,2 @@
+di: `di_diag_test::User` requests `di_diag_test::IToken &` from `di_diag_test::IToken`, which is `di::Transient`
+  fix:  request `std::unique_ptr<di_diag_test::IToken>`

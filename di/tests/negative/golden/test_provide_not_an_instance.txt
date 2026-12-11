@@ -1,0 +1,2 @@
+di: `di_diag_test::Other` is not a `di::Instance` of `di_diag_test::Base`
+  fix:  provide one of its Instances: `di_diag_test::Config`

@@ -1,0 +1,2 @@
+di: `di_diag_test::I<1>` is not exported by `di_diag_test::RootsModule`: with `di::Roots` declared, only roots have getters
+  fix:  add `di_diag_test::I<1>` to `di::Roots`

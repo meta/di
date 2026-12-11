@@ -1,0 +1,2 @@
+di: `di_diag_test::Token` has an async teardown step (folly::coro::co_cleanup) but is `di::Transient`; its holders destroy it synchronously
+  fix:  remove `di::Transient` from the binding for `di_diag_test::IToken`, or drop the `co_cleanup` customization

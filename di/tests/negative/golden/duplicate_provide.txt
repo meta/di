@@ -1,0 +1,2 @@
+di: `di_diag_test::Config` is provided twice
+  fix:  pass one `di::provide(di_diag_test::Config{...})`

@@ -1,0 +1,2 @@
+di: `di_diag_test::Config` is a `di::Instance` of `di_diag_test::Harness`; `di::Override` replaces bindings only
+  fix:  provide a different value with `di::provide`, or bind `di_diag_test::Config` with `di::Bind` in the module you override

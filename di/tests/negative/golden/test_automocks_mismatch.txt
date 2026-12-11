@@ -1,0 +1,4 @@
+di: `di_diag_test::Base`'s `di::testing::AutoMocks` does not match the keys that start mocked
+  missing: `di_diag_test::IStore`
+  extra:   `di_diag_test::IClock` `di_diag_test::INotBound`
+  fix:  list exactly the mocked keys, or drop `di::testing::AutoMocks`

@@ -1,0 +1,2 @@
+di: `di_diag_test::FakeStore` is placed with an execution modifier; a test fake runs where the TestContainer runs its nodes
+  fix:  drop `di::On`, `di::Parallel` and `di::Blocking` from its overrideType

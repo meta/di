@@ -1,0 +1,6 @@
+{
+  "linear_growth_max": 1.25,
+  "analysis_ratio_10k_over_5k_max": 2.2,
+  "must_compile": [["chain", 4000], ["analysis", 10000]],
+  "canaries": ["canary_chain4000", "canary_analysis10k", "canary_steps_fanin4_2000", "canary_holder_cycle"]
+}

@@ -1,0 +1,2 @@
+di: `di_diag_test::IFoo` is bound twice in `di_diag_test::App` (two `di::Select` bindings)
+  fix:  keep one of them

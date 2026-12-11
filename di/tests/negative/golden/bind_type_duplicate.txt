@@ -1,0 +1,2 @@
+di: policy `di_diag_test::ClockPolicy` is bound twice in `di_diag_test::App` (to `di_diag_test::SystemClock` and to `di_diag_test::FakeClock`)
+  fix:  keep one `di::BindType`, or replace it in a harness with `di::Override<di_diag_test::ClockPolicy, Type>`

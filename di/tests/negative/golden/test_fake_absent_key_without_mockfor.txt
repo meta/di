@@ -1,0 +1,2 @@
+di: `di_diag_test::INotBound` is not bound in `di_diag_test::Base` and has no `di::testing::MockFor`
+  fix:  bind it in the base, or include the header that specializes `di::testing::MockFor<di_diag_test::INotBound>`

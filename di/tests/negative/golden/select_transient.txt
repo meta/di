@@ -1,0 +1,2 @@
+di: `di::Transient` cannot be combined with `di::Select` (binding of `di_diag_test::IFoo`): a selection is made once, when the graph is built
+  fix:  remove `di::Transient`, or select inside a `di::Fn` recipe

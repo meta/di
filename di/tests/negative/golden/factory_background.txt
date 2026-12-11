@@ -1,0 +1,2 @@
+di: `di_diag_test::Conn` requests `di::Background&` but is a `di::Factory` product; only objects the container owns have a Background
+  fix:  stop taking `di::Background&` in `di_diag_test::Conn`

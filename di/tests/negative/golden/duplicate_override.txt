@@ -1,0 +1,2 @@
+di: `di_diag_test::IA` is overridden twice in `di_diag_test::Outer` (with `di_diag_test::Other` and with `di_diag_test::Both`)
+  fix:  keep one `di::Override<di_diag_test::IA, ...>`

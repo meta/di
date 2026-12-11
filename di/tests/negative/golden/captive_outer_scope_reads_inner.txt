@@ -1,0 +1,2 @@
+di: `di_diag_test::AccountState` lives as long as scope `di_diag_test::AccountScope` but requests `di_diag_test::IRequestInfo`, which lives only in scope `di_diag_test::RequestScope`
+  fix:  move `di_diag_test::AccountState` into `di_diag_test::RequestScope`, pass what it needs from the scope as a method argument, or request `di::ScopeFactory<di_diag_test::RequestScope(di_diag_test::Request)>` and enter the scope

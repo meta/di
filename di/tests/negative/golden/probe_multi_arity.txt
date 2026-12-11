@@ -1,0 +1,2 @@
+di: `di_diag_test::Foo` has constructors taking 1 and 2 arguments; `di::Probe` needs exactly one
+  fix:  name the recipe with `di::Ctor<...>`

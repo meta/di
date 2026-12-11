@@ -1,0 +1,2 @@
+di: `di_diag_test::WithArray` has a C-array field, which cannot be injected
+  fix:  use `std::array`, or move the values into an injected object

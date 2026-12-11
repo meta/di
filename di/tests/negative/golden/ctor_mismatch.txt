@@ -1,0 +1,2 @@
+di: `di_diag_test::NeedsZero` has no constructor taking (`di_diag_test::I<2> &`)
+  fix:  make `di::Ctor<...>` list the parameters of a constructor of `di_diag_test::NeedsZero`

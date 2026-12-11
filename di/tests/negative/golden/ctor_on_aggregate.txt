@@ -1,0 +1,2 @@
+di: `di::Ctor` on aggregate `di_diag_test::Agg` would value-initialize the fields it does not list
+  fix:  drop the `di::Ctor`; an aggregate is built from all of its fields

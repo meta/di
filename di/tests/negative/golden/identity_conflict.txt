@@ -1,0 +1,2 @@
+di: `di_diag_test::IA` and `di_diag_test::IB` are both bound to `di_diag_test::Both`, which makes them one object, but their bindings disagree on its recipe
+  fix:  give both bindings the same recipe and modifiers, or qualify one with `di::Named` to keep two objects

@@ -1,0 +1,2 @@
+di: `int` in `di::Policies` of `di_diag_test::App` is not an edge policy
+  fix:  give it `static consteval bool allows(const di::PolicyEdge&)` and `static constexpr std::string_view rule`

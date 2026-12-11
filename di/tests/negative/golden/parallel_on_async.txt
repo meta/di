@@ -1,0 +1,2 @@
+di: `di_diag_test::Dep<1, 0>` is built by a `di::CoFn` factory, so `di::Parallel` has no constructor to move
+  fix:  remove `di::Parallel`, or run the factory elsewhere with `di::On<Executor>`

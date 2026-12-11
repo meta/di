@@ -1,0 +1,2 @@
+di: `di_diag_test::SharedUser` asks for `std::shared_ptr<di_diag_test::I<0>>` but `di_diag_test::I<0>` is `di::Inline` (reference only)
+  fix:  inject `di_diag_test::I<0>&`, or remove `di::Inline` from its binding

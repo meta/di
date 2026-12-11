@@ -1,0 +1,2 @@
+di: `di_diag_test::RequestScope` contains separately compiled modules (`di_diag_test::StorageUnit`); `di::Scope` does not support them yet
+  fix:  list the unit in a module outside the scope

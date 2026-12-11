@@ -1,0 +1,2 @@
+di: `di::Alias<di_diag_test::IB, di_diag_test::IA>`: `di_diag_test::OnlyA`, which serves `di_diag_test::IA`, is not a `di_diag_test::IB`
+  fix:  bind `di_diag_test::IB` to its own implementation, or derive `di_diag_test::OnlyA` from `di_diag_test::IB`

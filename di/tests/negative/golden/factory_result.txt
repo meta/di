@@ -1,0 +1,2 @@
+di: the binding for `di::Factory<di_diag_test::IConn *(di_diag_test::Endpoint)>` returns neither `di::Owned<T>` nor `std::unique_ptr<T>`
+  fix:  declare it as `di::Factory<di::Owned<T>(Args...)>`, or `di::Factory<std::unique_ptr<T>(Args...)>` for products that must not outlive the container

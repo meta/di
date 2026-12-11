@@ -1,0 +1,2 @@
+di: `di_diag_test::MessagingUnit` needs `di_diag_test::IStore`, which `di_diag_test::App` declares `di::Absent`; a unit's needs must be single objects
+  fix:  bind `di_diag_test::IStore`, or move its consumer out of the unit

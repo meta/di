@@ -1,0 +1,2 @@
+di: `di_diag_test::Ambiguous` has two recipes: it is an aggregate and declares `using Deps`
+  fix:  remove `using Deps`, or make `di_diag_test::Ambiguous` a non-aggregate constructed from its Deps

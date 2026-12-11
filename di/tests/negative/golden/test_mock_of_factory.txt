@@ -1,0 +1,2 @@
+di: `di::Factory<di::Owned<di_diag_test::IConn>(di_diag_test::Endpoint)>` is a `di::Factory` in `di_diag_test::Base`: there is no single auto-mock to hand out
+  fix:  `c.overrideType<di::Factory<di::Owned<di_diag_test::IConn>(di_diag_test::Endpoint)>, FakeProduct>()`

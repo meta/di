@@ -1,0 +1,2 @@
+di: the selector of `di_diag_test::IFoo` returns `float`
+  fix:  return `bool` (true picks the first alternative) or an alternative's index

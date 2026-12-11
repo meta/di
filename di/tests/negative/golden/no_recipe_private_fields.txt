@@ -1,0 +1,2 @@
+di: no recipe for `di_diag_test::Store`: it is not an aggregate and declares no `using Deps`
+  fix:  use `di::Bind<di_diag_test::Store, di_diag_test::Store, di::Ctor<>>`

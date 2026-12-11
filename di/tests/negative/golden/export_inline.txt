@@ -1,0 +1,2 @@
+di: `di_diag_test::Unit` exports `di_diag_test::IToken`, which it binds as `di::Inline`; an export is one object its consumers share
+  fix:  export a key bound without `di::Inline`, or move the consumers of `di_diag_test::IToken` into the unit

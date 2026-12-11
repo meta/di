@@ -1,0 +1,2 @@
+di: `di_diag_test::IClock` is real in `di_diag_test::Base` (`di::testing::Real`)
+  fix:  remove it from `di::testing::Real<...>` to mock it

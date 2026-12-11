@@ -1,0 +1,2 @@
+di: `di_diag_test::FakeUser` requests `di_diag_test::IClock &`, but `di_diag_test::IClock` is `di::Absent` in `di_diag_test::Base`
+  fix:  request `di::Optional<di_diag_test::IClock>`

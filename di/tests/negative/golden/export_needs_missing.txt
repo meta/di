@@ -1,0 +1,3 @@
+di: export `di_diag_test::IFoo` of `di_diag_test::Unit` needs `di_diag_test::IClock`, which its `di::Needs` does not list
+  path: `di_diag_test::Foo` -> `di_diag_test::IClock`
+  fix:  `di::Export<di_diag_test::IFoo, di_diag_test::Foo, di::Needs<di_diag_test::IClock>>`

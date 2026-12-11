@@ -1,0 +1,2 @@
+di: `di_diag_test::Shared` is bound in two separately compiled modules, `di_diag_test::UnitA` and `di_diag_test::UnitB`, so each would build its own object
+  fix:  bind it in one of them and list its key in the other's `di::Needs`

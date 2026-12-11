@@ -1,0 +1,2 @@
+di: `di_diag_test::App` declares `di_diag_test::RequestScope` more than once, so `di::testing::Parent<di_diag_test::App>` is ambiguous
+  fix:  name the module whose `di::Scope<di_diag_test::RequestScope>` declares the scope

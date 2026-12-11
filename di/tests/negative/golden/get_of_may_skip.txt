@@ -1,0 +1,2 @@
+di: `di_diag_test::ICache` is declared `di::MaySkip` in `di_diag_test::App`: a `di::Select` may skip it
+  fix:  use `tryGet<di_diag_test::ICache>()`, which returns nullptr when it was skipped

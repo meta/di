@@ -1,0 +1,2 @@
+di: the binding for `di::Factory<di::Owned<di_diag_test::IConn>(di_diag_test::Endpoint)>` has a `di::CoFn` factory; a `di::Factory` builds each product synchronously when it is called
+  fix:  remove the `di::CoFn`; products are built with `Impl(Impl::Deps, Args...)`

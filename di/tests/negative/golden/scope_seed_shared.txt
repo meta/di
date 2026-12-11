@@ -1,0 +1,2 @@
+di: `di_diag_test::Handler` asks for `std::shared_ptr<di_diag_test::Request>` but `di_diag_test::Request` is a seed of scope `di_diag_test::RequestScope` (reference only)
+  fix:  inject `di_diag_test::Request&`

@@ -1,0 +1,3 @@
+di: no binding for `di_diag_test::IStore` (required by `di_diag_test::Handler` in scope `di_diag_test::RequestScope`)
+  path: `di_diag_test::RequestScope` -> `di_diag_test::Handler` -> `di_diag_test::IStore`
+  fix:  add `di::Bind<di_diag_test::IStore, Impl>` to a module of `di_diag_test::App`, or `di::Instance<di_diag_test::IStore>`

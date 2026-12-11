@@ -1,0 +1,2 @@
+di: alternative `di_diag_test::FooA` of `di::Select` for `di_diag_test::IFoo` is built by a `di::CoFn`; Select alternatives are built synchronously
+  fix:  give it a `di::Ctor` or `di::Fn`, or select inside its async factory

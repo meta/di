@@ -1,0 +1,2 @@
+di: no binding for `di::ScopeFactory<di_diag_test::RequestScope(int)>` (required by `di_diag_test::Server`)
+  fix:  `di_diag_test::RequestScope` is entered with `di::ScopeFactory<di_diag_test::RequestScope(di_diag_test::Request)>`

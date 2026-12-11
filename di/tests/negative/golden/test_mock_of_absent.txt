@@ -1,0 +1,2 @@
+di: `di_diag_test::IClock` is `di::Absent` in `di_diag_test::Base`: it starts absent, not mocked
+  fix:  `c.override<di_diag_test::IClock>(instance)`

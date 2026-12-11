@@ -1,0 +1,2 @@
+di: the binding for `di::Factory<di::Owned<di_diag_test::IConn>(di_diag_test::Endpoint)>` has a recipe modifier; a `di::Factory` builds its products with `Impl(Impl::Deps, Args...)`
+  fix:  remove the `di::Ctor` or `di::Fn`

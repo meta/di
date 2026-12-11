@@ -1,0 +1,2 @@
+di: `di::Override<di_diag_test::IA, di_diag_test::Other>` in `di_diag_test::Harness` overrides nothing: no module binds `di_diag_test::IA`
+  fix:  use `di::Bind<di_diag_test::IA, di_diag_test::Other>`, or remove the override

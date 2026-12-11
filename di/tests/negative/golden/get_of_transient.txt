@@ -1,0 +1,2 @@
+di: `di_diag_test::IToken` is `di::Transient` in `di_diag_test::Mod`: every request makes a new object
+  fix:  use `create<di_diag_test::IToken>()`

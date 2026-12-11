@@ -1,0 +1,2 @@
+di: `di::Alias<di_diag_test::ISystemClock, di_diag_test::IClock>` serves `di_diag_test::IClock`, which is `di::Absent`
+  fix:  declare `di::Absent<di_diag_test::ISystemClock>` too, or bind `di_diag_test::IClock`

@@ -1,0 +1,2 @@
+di: `di_diag_test::IClock` is both a policy (`di::BindType`) and a bound key in `di_diag_test::App`
+  fix:  bind the policy to a separate tag type

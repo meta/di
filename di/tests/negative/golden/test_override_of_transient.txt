@@ -1,0 +1,2 @@
+di: `di_diag_test::IToken` is `di::Transient` in `di_diag_test::Base`: one instance cannot serve every request
+  fix:  `c.overrideType<di_diag_test::IToken, Fake, di::Transient>()`

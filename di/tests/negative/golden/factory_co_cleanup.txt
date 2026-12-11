@@ -1,0 +1,2 @@
+di: `di_diag_test::Conn` has an async teardown step (folly::coro::co_cleanup) but is a `di::Factory` product; its holders destroy it synchronously
+  fix:  drop the `co_cleanup` customization of `di_diag_test::Conn`

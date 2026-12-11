@@ -1,0 +1,2 @@
+di: no recipe for `di_diag_test::Plain`: it is not an aggregate and declares no `using Deps`
+  fix:  use `di::Bind<di_diag_test::I<1>, di_diag_test::Plain, di::Ctor<>>`

@@ -1,0 +1,2 @@
+di: scope `di_diag_test::AccountScope` is entered synchronously (`di::Scope`) but `di::AsyncScopeFactory<di_diag_test::RequestScope(di_diag_test::Request)>` waits for its live scopes in teardown
+  fix:  declare `di::AsyncScope<di_diag_test::AccountScope>`, or make `di_diag_test::RequestScope` a `di::Scope`

@@ -1,0 +1,2 @@
+di: `di_diag_test::IStore` shares its object with `di_diag_test::IReadable`, which is real in `di_diag_test::Base` (`di::testing::Real`)
+  fix:  remove `di_diag_test::IReadable` from `di::testing::Real<...>` to mock them

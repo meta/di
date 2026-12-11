@@ -1,0 +1,2 @@
+di: export `di_diag_test::IMessenger` of `di_diag_test::MessagingUnit` needs `di_diag_test::IStore`, which no module of `di_diag_test::App` binds
+  fix:  add a module that binds `di_diag_test::IStore` to `di_diag_test::App`, or `di::Instance<di_diag_test::IStore>`

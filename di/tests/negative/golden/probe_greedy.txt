@@ -1,0 +1,2 @@
+di: `di_diag_test::Foo` has a constructor template that accepts any arguments; `di::Probe` cannot see its parameters
+  fix:  name the recipe with `di::Ctor<...>`

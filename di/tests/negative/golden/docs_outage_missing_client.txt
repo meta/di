@@ -1,0 +1,3 @@
+di: no binding for `di_diag_test::IBlobClient` (required by `di_diag_test::MediaUploader`)
+  path: `di_diag_test::ChatBackup` -> `di_diag_test::MediaUploader` -> `di_diag_test::IBlobClient`
+  fix:  add `di::Bind<di_diag_test::IBlobClient, Impl>` to a module of `di_diag_test::MessagingBinary`, or `di::Instance<di_diag_test::IBlobClient>`

@@ -1,0 +1,2 @@
+di: `di_diag_test::SyncOnlyAsync` declares `di::SyncOnly` but `di_diag_test::I<1>` is built asynchronously (by `di::CoFn<&di_diag_test::makeCache>`)
+  fix:  remove `di::SyncOnly` and use `co_await c.co_build()`, or give `di_diag_test::Dep<1, 0>` a synchronous recipe

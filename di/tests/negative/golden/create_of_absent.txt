@@ -1,0 +1,2 @@
+di: `di_diag_test::IClock` is `di::Absent` in `di_diag_test::Mod`: it has no object
+  fix:  request `di::Optional<di_diag_test::IClock>` in a constructor

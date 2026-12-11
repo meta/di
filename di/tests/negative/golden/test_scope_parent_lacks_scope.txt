@@ -1,0 +1,2 @@
+di: `di_diag_test::Mod` declares no `di::Scope<di_diag_test::RequestScope>` or `di::AsyncScope<di_diag_test::RequestScope>`, directly or in a nested scope
+  fix:  name the module whose `di::Scope<di_diag_test::RequestScope>` declares the scope

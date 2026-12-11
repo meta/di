@@ -1,0 +1,2 @@
+di: `di_diag_test::IStore` is not declared `di::MaySkip` in `di_diag_test::App`, so it is always built
+  fix:  use `get<di_diag_test::IStore>()`

@@ -1,0 +1,2 @@
+di: `di_diag_test::Foo` is an aggregate, so its recipe is deduced; `di::Probe` does not apply
+  fix:  remove `di::Probe` from the binding of `di_diag_test::IFoo`

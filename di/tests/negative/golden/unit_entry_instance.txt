@@ -1,0 +1,2 @@
+di: `di_diag_test::Unit` is separately compiled (it has `di::Export` entries) and cannot declare `di::Instance<di_diag_test::Config>`
+  fix:  list `di_diag_test::Config` in the `di::Needs` of the exports that use it; the root provides it

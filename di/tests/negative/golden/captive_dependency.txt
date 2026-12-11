@@ -1,0 +1,2 @@
+di: `di_diag_test::Cache` lives as long as `di_diag_test::App` but requests `di_diag_test::IRequestInfo`, which lives only in scope `di_diag_test::RequestScope`
+  fix:  move `di_diag_test::Cache` into `di_diag_test::RequestScope`, pass what it needs from the scope as a method argument, or request `di::ScopeFactory<di_diag_test::RequestScope(di_diag_test::Request)>` and enter the scope

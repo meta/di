@@ -1,0 +1,2 @@
+di: `di_diag_test::FakeUser` requests `std::unique_ptr<di_diag_test::IStore>`, but `di_diag_test::IStore` is one object of `di_diag_test::Base`
+  fix:  request `di_diag_test::IStore&`, or bind it with `di::Transient`

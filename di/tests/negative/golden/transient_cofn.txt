@@ -1,0 +1,2 @@
+di: the binding for `di_diag_test::IToken` is `di::Transient` but builds it with a `di::CoFn` factory; a transient object is built synchronously when it is requested
+  fix:  use `di::Ctor<...>` or `di::Fn<&factory>`, or remove `di::Transient`

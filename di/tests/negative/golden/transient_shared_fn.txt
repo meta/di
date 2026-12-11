@@ -1,0 +1,2 @@
+di: the `di::Fn` factory for `di_diag_test::Token` returns a `std::shared_ptr`, but the binding is `di::Transient`, whose products are uniquely owned
+  fix:  return `di_diag_test::Token` or `std::unique_ptr<di_diag_test::Token>`

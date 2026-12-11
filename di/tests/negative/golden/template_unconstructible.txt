@@ -1,0 +1,2 @@
+di: `di_diag_test::Bucket<di_diag_test::FakeClock>` has no constructor taking (`const di_diag_test::Config &`)
+  fix:  make `di::Ctor<...>` list the parameters of a constructor of `di_diag_test::Bucket<di_diag_test::FakeClock>`

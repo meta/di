@@ -1,0 +1,3 @@
+di: dependency cycle through `di_diag_test::SessionManager`
+  path: `di_diag_test::SessionManager` -> `di_diag_test::PresenceTracker` -> `di_diag_test::SessionManager`
+  fix:  remove one dependency on this path; a graph built at startup cannot contain a cycle

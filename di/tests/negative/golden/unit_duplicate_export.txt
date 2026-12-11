@@ -1,0 +1,2 @@
+di: `di_diag_test::IA` is exported by two separately compiled modules, `di_diag_test::UnitA` (as `di_diag_test::A1`) and `di_diag_test::UnitB` (as `di_diag_test::A2`)
+  fix:  export it from one of them

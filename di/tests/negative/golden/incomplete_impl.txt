@@ -1,0 +1,2 @@
+di: `di_diag_test::NotIncluded` (bound to `di_diag_test::I<0>`) is an incomplete type in this TU
+  fix:  include the header that defines `di_diag_test::NotIncluded` in this TU; the owner TU of a module needs every impl's definition

@@ -1,0 +1,2 @@
+di: `di_diag_test::Audit` lives as long as scope `di_diag_test::OtherScope` but requests `di_diag_test::IRequestInfo`, which lives only in scope `di_diag_test::RequestScope`
+  fix:  move `di_diag_test::Audit` into `di_diag_test::RequestScope`, or request `di::ScopeFactory<di_diag_test::RequestScope(di_diag_test::Request)>` and enter the scope

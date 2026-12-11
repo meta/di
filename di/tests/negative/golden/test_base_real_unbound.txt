@@ -1,0 +1,2 @@
+di: `di_diag_test::IStroe` in `di::testing::Real` is not bound in `di_diag_test::Mod`
+  fix:  bind it, or remove it from `di::testing::Real<...>`

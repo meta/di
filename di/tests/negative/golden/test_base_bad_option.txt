@@ -1,0 +1,2 @@
+di: `int` is not a `di::testing::TestBase` option
+  fix:  use `di::testing::Real<...>`, `di::testing::Defaults<...>`, `di::testing::AutoMocks<...>`, `di::testing::Parent<...>` or `di::testing::MockUnbound`

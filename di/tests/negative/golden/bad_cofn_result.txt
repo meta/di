@@ -1,0 +1,2 @@
+di: the `di::CoFn` factory for `di_diag_test::Dep<1, 0>` must return a `folly::coro::Task` of it, of `std::unique_ptr` or of `std::shared_ptr`
+  fix:  return `folly::coro::Task<di_diag_test::Dep<1, 0>>`, `folly::coro::Task<std::unique_ptr<di_diag_test::Dep<1, 0>>>` or `folly::coro::Task<std::shared_ptr<di_diag_test::Dep<1, 0>>>`

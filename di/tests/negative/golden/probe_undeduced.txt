@@ -1,0 +1,2 @@
+di: `di::Probe` cannot recover parameter 2 of `di_diag_test::Foo`'s constructor
+  fix:  name the recipe with `di::Ctor<...>`

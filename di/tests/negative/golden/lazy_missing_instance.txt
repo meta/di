@@ -1,0 +1,2 @@
+di: `di_diag_test::Config` is declared with `di::Instance` in `di_diag_test::WithInstance` but not provided
+  fix:  pass `di::provide(di_diag_test::Config{...})` to the Container constructor

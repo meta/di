@@ -1,0 +1,2 @@
+di: `di_diag_test::Unit` is separately compiled (it has `di::Export` entries) and cannot declare `di::Roots`
+  fix:  remove `di::Roots`: a unit's exports are its roots

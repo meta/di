@@ -1,0 +1,2 @@
+di: `di_diag_test::SyncOnlyCleanup` declares `di::SyncOnly` but `di_diag_test::I<0>` has an async teardown step (folly::coro::co_cleanup)
+  fix:  remove `di::SyncOnly`, then `co_await c.co_build()` and await teardown with `di::co_withBuilt` or `folly::coro::co_cleanup(std::move(c))`; or drop the `co_cleanup` customization of `di_diag_test::Conn`

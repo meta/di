@@ -1,0 +1,2 @@
+di: override<...>() names no key
+  fix:  name the keys the instance serves: `c.override<IFoo>(instance)`

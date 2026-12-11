@@ -1,0 +1,2 @@
+di: keys `di_diag_test::C00b5b01876999ad6` and `di_diag_test::Cce7468a3eab2ce82` have the same FNV-1a-64 hash
+  fix:  rename one of the types, or qualify one key with `di::Named`

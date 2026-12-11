@@ -1,0 +1,2 @@
+di: `di_diag_test::SyncOnlyParallel` declares `di::SyncOnly` but `di_diag_test::I<0>` runs on another executor (by `di::Parallel`)
+  fix:  remove `di::SyncOnly` and use `co_await c.co_build()`, or remove `di::Parallel`

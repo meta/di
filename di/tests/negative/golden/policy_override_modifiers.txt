@@ -1,0 +1,2 @@
+di: `di::Override<di_diag_test::ClockPolicy, di_diag_test::FakeClock, ...>` in `di_diag_test::App` overrides policy `di_diag_test::ClockPolicy`, which takes no modifiers
+  fix:  use `di::Override<di_diag_test::ClockPolicy, di_diag_test::FakeClock>`

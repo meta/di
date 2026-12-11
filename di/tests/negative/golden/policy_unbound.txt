@@ -1,0 +1,2 @@
+di: `di_diag_test::IRateLimiter` (bound in `di_diag_test::Limits`) instantiates `di_diag_test::Bucket` with policy `di_diag_test::ClockPolicy`, which no module binds
+  fix:  add `di::BindType<di_diag_test::ClockPolicy, Type>` to a module of `di_diag_test::App`

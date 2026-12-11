@@ -1,0 +1,2 @@
+di: `di_diag_test::FakeStore` does not implement `di_diag_test::IReadable`, which follows an overridden key
+  fix:  override with an object that implements `di_diag_test::IReadable`, or add `di::PerKey` so `di_diag_test::IReadable` keeps its own object

@@ -1,0 +1,2 @@
+di: `di_diag_test::Unit` binds `di_diag_test::IClock`, so it is not a need of export `di_diag_test::IFoo`
+  fix:  drop it from `di::Needs`

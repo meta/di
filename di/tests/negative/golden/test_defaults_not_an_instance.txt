@@ -1,0 +1,2 @@
+di: a `di::testing::Defaults` function of `di_diag_test::Base` returns `di_diag_test::Other`, which is not a `di::Instance` of its module
+  fix:  return one of its Instances: `di_diag_test::Config`

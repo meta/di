@@ -1,0 +1,2 @@
+di: `di_diag_test::IClock` is `di::Inline` in `di_diag_test::Base`: it has no shared getter
+  fix:  use `get<di_diag_test::IClock>()`

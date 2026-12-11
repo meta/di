@@ -1,0 +1,2 @@
+di: `di::Alias<di_diag_test::IConn, di::Factory<di::Owned<di_diag_test::IConn>(di_diag_test::Endpoint)>>` serves `di::Factory<di::Owned<di_diag_test::IConn>(di_diag_test::Endpoint)>`, which makes a new object per call
+  fix:  bind `di_diag_test::IConn` with its own binding, or request the factory

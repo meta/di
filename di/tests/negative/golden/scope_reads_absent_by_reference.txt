@@ -1,0 +1,2 @@
+di: `di_diag_test::Handler` in scope `di_diag_test::RequestScope` requests `di_diag_test::IClock &`, but `di_diag_test::IClock` is `di::Absent` in `di_diag_test::App`
+  fix:  request `di::Optional<di_diag_test::IClock>`

@@ -1,0 +1,2 @@
+di: `di::Project<di_diag_test::IB, di_diag_test::Pair>`: the projected member is a `di_diag_test::PartA`, which is not a `di_diag_test::IB`
+  fix:  project a member whose type derives from `di_diag_test::IB`, or bind `di_diag_test::IB` to its own implementation

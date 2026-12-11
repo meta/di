@@ -1,0 +1,2 @@
+di: `di_diag_test::IConn` has no virtual destructor, so a `di_diag_test::Conn` product held as `std::unique_ptr<di_diag_test::IConn>` would be destroyed in part
+  fix:  declare a virtual destructor in `di_diag_test::IConn`

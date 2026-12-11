@@ -1,0 +1,2 @@
+di: `di_diag_test::Token` requests `di::Background&` but is `di::Transient`; only objects the container owns have a Background
+  fix:  remove `di::Transient` from the binding for `di_diag_test::IToken`, or stop taking `di::Background&`

@@ -1,0 +1,2 @@
+di: `di_diag_test::IStore` is bound inside the separately compiled `di_diag_test::StorageUnit`, which `di::Override` cannot reach
+  fix:  compose `di_diag_test::StorageUnit`'s module directly instead (a harness over its bindings), or bind `di_diag_test::IStore` outside the unit
