@@ -7,8 +7,8 @@ asynchronous pieces concurrently, and tears everything down in reverse. A
 missing, ambiguous or cyclic binding is a compile error, not a crash on one
 host at 3am.
 
-Start with the [overview](di/docs/README.md), then the
-[guide](di/docs/guide/01-first-service.md).
+Start with the [overview](https://meta.github.io/di/), then the
+[guide](https://meta.github.io/di/guide/first-service/).
 
 ## Requirements
 
