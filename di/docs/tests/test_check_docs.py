@@ -143,6 +143,24 @@ class FenceTest(unittest.TestCase):
         self.assertEqual(check(doc(mermaid(None, good))), [])
         self.assertEqual(len(check(doc(mermaid(None, bad)))), 1)
 
+    def test_state_labels_escape_colons(self) -> None:
+        good = (
+            "stateDiagram-v2\n"
+            "  classDef hot fill:#f00,color:#fff\n"
+            "  %% a comment: with: colons\n"
+            "  A --> B: its di#58;#58;Background joined\n"
+            "  B:::hot --> C\n"
+        )
+        bad = (
+            "stateDiagram-v2\n"
+            "  A --> B: its di::Background joined\n"
+            "  B : waits: forever\n"
+            "  B:::hot --> C: its di::Background joined\n"
+            "  styleGuide --> D: a::b\n"
+        )
+        self.assertEqual(check(doc(mermaid(None, good))), [])
+        self.assertEqual(len(check(doc(mermaid(None, bad)))), 4)
+
     def test_sequence_blocks_end_without_subgraphs(self) -> None:
         body = "sequenceDiagram\n  par one\n    A->>B: x\n  end\n"
         self.assertEqual(check(doc(mermaid(None, body))), [])
@@ -286,6 +304,19 @@ class IdentifierTest(unittest.TestCase):
         text = "Multibindings (`di::Add`, `di::All`) are deferred.\n"
         self.assertEqual(check_identifiers("g.md", text, declared), [])
 
+    def test_escaped_identifier_in_mermaid_is_checked(self) -> None:
+        declared = declared_names(self.HEADERS)
+        label = "stateDiagram-v2\n  A --> B: its di#58;#58;{} joined\n"
+        text = doc(mermaid(None, label.format("Bind")))
+        self.assertEqual(check_identifiers("g.md", text, declared), [])
+        text = doc(mermaid(None, label.format("Bound")))
+        self.assertEqual(len(check_identifiers("g.md", text, declared)), 1)
+
+    def test_out_of_range_entity_is_left_alone(self) -> None:
+        declared = declared_names(self.HEADERS)
+        text = doc(mermaid(None, "stateDiagram-v2\n  A --> B: #1114112;\n"))
+        self.assertEqual(check_identifiers("g.md", text, declared), [])
+
     def test_identifier_in_sketch_ignored(self) -> None:
         declared = declared_names(self.HEADERS)
         text = doc(cpp("sketch", "di::Imaginary x;\n"))
@@ -301,6 +332,10 @@ class DeferredTest(unittest.TestCase):
             [],
         )
         self.assertEqual(len(check_deferred("g.md", "Use `di::All<IHandler>`.\n")), 1)
+
+    def test_escaped_multibinding_in_mermaid(self) -> None:
+        text = doc(mermaid(None, "stateDiagram-v2\n  A --> B: di#58;#58;Add\n"))
+        self.assertEqual(len(check_deferred("g.md", text)), 1)
 
 
 ERRORS = """\
@@ -424,6 +459,15 @@ class VocabularyTest(unittest.TestCase):
             + "```cpp\nstruct B : di::testing::\n    TestBase<M> {};\n```\n"
         }
         self.assertEqual(check_vocabulary(VOCAB, guides), [])
+
+    def test_vocabulary_covers_escaped_mermaid_names(self) -> None:
+        guides = {
+            "guide/01-first.md": GUIDES["guide/01-first.md"]
+            + "```mermaid\nstateDiagram-v2\n  A --> B: di#58;#58;Roots\n```\n"
+        }
+        problems = check_vocabulary(VOCAB, guides)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("Roots", problems[0])
 
     def test_vocabulary_row_without_link(self) -> None:
         text = VOCAB.replace("[first](../guide/01-first.md#example-one)", "nowhere")

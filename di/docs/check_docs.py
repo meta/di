@@ -130,6 +130,14 @@ def _check_cpp(doc: str, f: Fence, sources: dict[str, str]) -> list[str]:
     return []
 
 
+# State-diagram statements whose `:` is not a label separator, and comments.
+_STATE_STATEMENT = re.compile(
+    r"^(?:classDef|class|style|state|accTitle|accDescr)\b|^%%"
+)
+# `A:::hot` applies a class to a state.
+_STATE_CLASS = re.compile(r":::\w+")
+
+
 def _check_mermaid(doc: str, f: Fence, graphs: dict[str, str]) -> list[str]:
     where = f"{doc}:{f.line}"
     problems = []
@@ -155,6 +163,15 @@ def _check_mermaid(doc: str, f: Fence, graphs: dict[str, str]) -> list[str]:
             f"{where}: escape `<`/`>` as `#lt;`/`#gt;` in `{line}`"
             for line in lines
             if ":" in line and re.search(r"[<>]", line.partition(":")[2])
+        ]
+    # A state diagram's transition label, state description or note ends at
+    # its first `:`; a second `:` (as in `di::X`) fails to parse on the page.
+    if first.startswith("stateDiagram"):
+        problems += [
+            f"{where}: escape `:` as `#58;` in `{line}`"
+            for line in lines
+            if not _STATE_STATEMENT.match(line)
+            and ":" in _STATE_CLASS.sub("", line).partition(":")[2]
         ]
     if f.marker and f.marker.startswith("graph:"):
         name = f.marker.removeprefix("graph:").strip()
@@ -373,6 +390,28 @@ def declared_names(headers: dict[str, str]) -> set[str]:
 
 
 _DI_NAME = re.compile(r"\bdi::((?:testing::)?[A-Za-z_]\w*)")
+_MERMAID_ENTITY = re.compile(r"#(\d+);")
+
+
+def _decode_entity(m: re.Match[str]) -> str:
+    code = int(m.group(1))
+    return chr(code) if code <= 0x10FFFF else m.group(0)
+
+
+def _lines(text: str) -> list[tuple[int, str]]:
+    """The doc's numbered lines, with Mermaid's numeric entities decoded inside
+    mermaid fences, so that `di#58;#58;X` reads as `di::X`."""
+    in_mermaid: set[int] = set()
+    for f in fences(text):
+        if f.lang == "mermaid":
+            in_mermaid.update(range(f.line, f.end_line + 1))
+    return [
+        (
+            n,
+            _MERMAID_ENTITY.sub(_decode_entity, line) if n in in_mermaid else line,
+        )
+        for n, line in enumerate(text.splitlines(), start=1)
+    ]
 
 
 def check_identifiers(doc: str, text: str, declared: set[str]) -> list[str]:
@@ -382,7 +421,7 @@ def check_identifiers(doc: str, text: str, declared: set[str]) -> list[str]:
         if f.marker == "sketch" or (f.marker or "").startswith("graph:"):
             skipped.update(range(f.line, f.end_line + 1))
     problems = []
-    for n, line in enumerate(text.splitlines(), start=1):
+    for n, line in _lines(text):
         if n in skipped:
             continue
         # Deferred features are named before they exist (see check_deferred).
@@ -401,7 +440,7 @@ _MULTIBINDING = re.compile(r"\bdi::(?:Add|All)\b")
 def check_deferred(doc: str, text: str) -> list[str]:
     return [
         f"{doc}:{n}: multibindings appear only as deferred"
-        for n, line in enumerate(text.splitlines(), start=1)
+        for n, line in _lines(text)
         if _MULTIBINDING.search(line) and "deferred" not in line.lower()
     ]
 
@@ -488,7 +527,7 @@ def _names_used(text: str) -> set[str]:
         if f.marker == "sketch" or (f.marker or "").startswith("graph:"):
             skipped.update(range(f.line, f.end_line + 1))
     used: set[str] = set()
-    for n, line in enumerate(text.splitlines(), start=1):
+    for n, line in _lines(text):
         if n not in skipped and "deferred" not in line.lower():
             used.update(_DI_NAME.findall(line))
     return used - {prefix.removesuffix("::") for prefix in _PUBLIC_NAMESPACES.values()}

@@ -14,7 +14,7 @@ stateDiagram-v2
   Building --> Ready: constructor or factory returned
   Building --> Failed: it threw, or startup was cancelled
   Ready --> Draining: every dependent destroyed (shutdown or rollback)
-  Draining --> CleaningUp: its di::Background joined
+  Draining --> CleaningUp: its di#58;#58;Background joined
   CleaningUp --> Destroyed: co_cleanup finished, destructor ran
   NotStarted --> [*]
   Failed --> [*]
