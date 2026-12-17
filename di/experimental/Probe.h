@@ -141,6 +141,19 @@ consteval std::size_t probeAnythingParam(std::index_sequence<A...>) {
   return kMaxProbedArity;
 }
 
+// The search above runs only for a class with no arity found. A consteval
+// function named in either arm of `?:` is instantiated even when that arm is
+// not taken; a function named only in a discarded `if constexpr` branch is not.
+template <class Impl, std::uint32_t Arities>
+consteval std::size_t probeAnythingParamIfNoArity() {
+  if constexpr (Arities == 0) {
+    return detail::probeAnythingParam<Impl>(
+        std::make_index_sequence<kMaxProbedArity + 1>{});
+  } else {
+    return kMaxProbedArity;
+  }
+}
+
 // What a parameter's conversion recorded: `T&` for a non-const T, for a const
 // T, or `T`.
 enum class ProbeFlavor : unsigned char { Ref, ConstRef, Value };
@@ -399,10 +412,8 @@ consteval auto probeRecipe() {
   } else {
     constexpr std::uint32_t arities = detail::probeArities<Impl>(
         std::make_index_sequence<kMaxProbedArity + 1>{});
-    constexpr std::size_t anything = arities == 0
-        ? detail::probeAnythingParam<Impl>(
-              std::make_index_sequence<kMaxProbedArity + 1>{})
-        : kMaxProbedArity;
+    constexpr std::size_t anything =
+        detail::probeAnythingParamIfNoArity<Impl, arities>();
     if constexpr (anything < kMaxProbedArity) {
       return std::type_identity<ProbeError<
           RecipeError::ProbeUndeduced,
