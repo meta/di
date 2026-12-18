@@ -121,7 +121,7 @@ std::shared_ptr<Pinned<K>> makePinnedShared(const Log& log) {
   return std::make_shared<Pinned<K>>(log);
 }
 template <int K>
-folly::coro::Task<std::shared_ptr<Pinned<K>>> makePinnedSharedAsync(
+folly::coro::movable_task<std::shared_ptr<Pinned<K>>> makePinnedSharedAsync(
     const Log& log) {
   co_return std::make_shared<Pinned<K>>(log);
 }
@@ -139,11 +139,12 @@ std::unique_ptr<Pinned<K>> makePinnedPtr(const Log& log) {
   return std::make_unique<Pinned<K>>(log);
 }
 template <int K>
-folly::coro::Task<MoveOnly<K>> makeMoveOnlyAsync(const Log& log) {
+folly::coro::movable_task<MoveOnly<K>> makeMoveOnlyAsync(const Log& log) {
   co_return MoveOnly<K>(log);
 }
 template <int K>
-folly::coro::Task<std::unique_ptr<Pinned<K>>> makePinnedAsync(const Log& log) {
+folly::coro::movable_task<std::unique_ptr<Pinned<K>>> makePinnedAsync(
+    const Log& log) {
   co_return std::make_unique<Pinned<K>>(log);
 }
 
@@ -153,7 +154,7 @@ class PinnedCleanup : public I<K> {
  public:
   explicit PinnedCleanup(const Log& log) : pinned_(log), log_(log) {}
 
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       PinnedCleanup&& self) {
     self.log_.add("c" + std::to_string(K));
@@ -188,8 +189,8 @@ struct SharedModule
               I<10>,
               Pinned<10>,
               di::CoFn<
-                  [](const Log& log)
-                      -> folly::coro::Task<std::unique_ptr<Pinned<10>>> {
+                  [](const Log& log) -> folly::coro::movable_task<
+                                         std::unique_ptr<Pinned<10>>> {
                     co_return std::make_unique<Pinned<10>>(log);
                   }>>,
           di::Bind<I<11>, Pinned<11>, di::Fn<&makePinnedShared<11>>>,

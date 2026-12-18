@@ -27,7 +27,8 @@ template <int K>
 using LeafBind = di::Bind<I<K>, Leaf<K>, di::Ctor<>>;
 template <int K, int D>
 using DepBind = di::Bind<I<K>, Dep<K, D>, di::Ctor<I<D>&>>;
-inline folly::coro::Task<std::unique_ptr<Dep<1, 0>>> makeDep(I<0>& zero) {
+inline folly::coro::movable_task<std::unique_ptr<Dep<1, 0>>> makeDep(
+    I<0>& zero) {
   co_return std::make_unique<Dep<1, 0>>(zero);
 }
 struct ParallelFactory

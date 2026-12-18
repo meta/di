@@ -29,7 +29,7 @@ struct IReadable {
 };
 // Torn down asynchronously.
 struct Store : IStore, IReadable {
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Store&&) {
     co_return;
@@ -39,7 +39,7 @@ struct IClock {
   virtual ~IClock() = default;
 };
 struct Clock : IClock {};
-inline folly::coro::Task<std::unique_ptr<Clock>> makeClock() {
+inline folly::coro::movable_task<std::unique_ptr<Clock>> makeClock() {
   co_return std::make_unique<Clock>();
 }
 struct ICache {

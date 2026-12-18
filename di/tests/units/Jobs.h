@@ -27,7 +27,7 @@ struct IJobs {
 };
 
 class Jobs;
-folly::coro::Task<std::unique_ptr<Jobs>> makeJobs(
+folly::coro::movable_task<std::unique_ptr<Jobs>> makeJobs(
     const Config& config,
     IMessenger& messenger);
 

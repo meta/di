@@ -41,7 +41,7 @@ std::size_t at(const t::Trace& trace, const std::string& event) {
       std::find(log.begin(), log.end(), event) - log.begin());
 }
 
-folly::coro::NowTask<void> buildAndTearDown(const t::Trace& trace) {
+folly::coro::now_task<void> buildAndTearDown(const t::Trace& trace) {
   di::Container<t::ExecModule> c{di::provide(trace)};
   co_await c.co_build();
   co_await folly::coro::co_cleanup(std::move(c));

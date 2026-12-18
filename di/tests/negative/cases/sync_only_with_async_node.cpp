@@ -28,7 +28,8 @@ template <int K>
 using LeafBind = di::Bind<I<K>, Leaf<K>, di::Ctor<>>;
 template <int K, int D>
 using DepBind = di::Bind<I<K>, Dep<K, D>, di::Ctor<I<D>&>>;
-inline folly::coro::Task<std::unique_ptr<Dep<1, 0>>> makeCache(I<0>& conn) {
+inline folly::coro::movable_task<std::unique_ptr<Dep<1, 0>>> makeCache(
+    I<0>& conn) {
   co_return std::make_unique<Dep<1, 0>>(conn);
 }
 struct SyncOnlyAsync : di::Module<

@@ -252,13 +252,17 @@ void SplicedGraph::build(void* graph, NodeId node) {
   const NodeSteps& s = original(graph, node, context, local);
   s.build(context, local);
 }
-folly::coro::Task<void> SplicedGraph::buildAsync(void* graph, NodeId node) {
+folly::coro::movable_task<void> SplicedGraph::buildAsync(
+    void* graph,
+    NodeId node) {
   void* context = nullptr;
   NodeId local;
   const NodeSteps& s = original(graph, node, context, local);
   return s.buildAsync(context, local);
 }
-folly::coro::Task<void> SplicedGraph::cleanupAsync(void* graph, NodeId node) {
+folly::coro::movable_task<void> SplicedGraph::cleanupAsync(
+    void* graph,
+    NodeId node) {
   void* context = nullptr;
   NodeId local;
   const NodeSteps& s = original(graph, node, context, local);
@@ -276,7 +280,7 @@ folly::Executor::KeepAlive<> SplicedGraph::executor(void* graph, NodeId node) {
   const NodeSteps& s = original(graph, node, context, local);
   return s.executor(context, local);
 }
-folly::coro::Task<void> SplicedGraph::drain(void* graph, NodeId node) {
+folly::coro::movable_task<void> SplicedGraph::drain(void* graph, NodeId node) {
   void* context = nullptr;
   NodeId local;
   const NodeSteps& s = original(graph, node, context, local);

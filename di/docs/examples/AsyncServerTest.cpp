@@ -38,7 +38,7 @@ CO_TEST(AsyncServer, ServeThenTearDown) {
   // [doc:serve]
   di::Container<server::ServerModule> app{di::provide(events)};
   std::string reply = co_await di::co_withBuilt(
-      app, di::BuildOptions{}, [&]() -> folly::coro::Task<std::string> {
+      app, di::BuildOptions{}, [&]() -> folly::coro::movable_task<std::string> {
         co_return app.get<server::Server>().serve();
       });
   // [/doc:serve]
@@ -60,7 +60,7 @@ CO_TEST(AsyncServer, BackgroundLoopStopsAtTeardown) {
   server::Events events;
   di::Container<server::ServerModule> app{di::provide(events)};
   co_await di::co_withBuilt(
-      app, di::BuildOptions{}, [&]() -> folly::coro::Task<void> {
+      app, di::BuildOptions{}, [&]() -> folly::coro::movable_task<void> {
         co_await folly::coro::sleep(std::chrono::milliseconds(10));
       });
   const int afterTeardown = events.state->refreshes.load();
@@ -74,7 +74,7 @@ CO_TEST(AsyncServer, FailingBodyStillTearsDown) {
   di::Container<server::ServerModule> app{di::provide(events)};
   auto result = co_await folly::coro::co_awaitTry(
       di::co_withBuilt(
-          app, di::BuildOptions{}, [&]() -> folly::coro::Task<void> {
+          app, di::BuildOptions{}, [&]() -> folly::coro::movable_task<void> {
             throw std::runtime_error("serve failed");
             co_return;
           }));
@@ -93,7 +93,7 @@ CO_TEST(AsyncServer, CancelledStartupRollsBack) {
       folly::coro::co_awaitTry(
           folly::coro::co_withCancellation(
               shutdown.getToken(), app.co_build())),
-      [&]() -> folly::coro::NowTask<void> {
+      [&]() -> folly::coro::now_task<void> {
         // What a SIGTERM handler does.
         shutdown.requestCancellation();
         co_return;

@@ -53,9 +53,10 @@ struct NodeTable {
 // exactly when its async operation for that phase is set.
 struct NodeSteps {
   void (*build)(void* container, NodeId node) = nullptr;
-  folly::coro::Task<void> (*buildAsync)(void* container, NodeId node) = nullptr;
-  folly::coro::Task<void> (*cleanupAsync)(void* container, NodeId node) =
+  folly::coro::movable_task<void> (*buildAsync)(void* container, NodeId node) =
       nullptr;
+  folly::coro::movable_task<void> (
+      *cleanupAsync)(void* container, NodeId node) = nullptr;
   void (*destroy)(void* container, NodeId node) = nullptr;
   // Where the node's steps run; an empty KeepAlive (or no function) runs them
   // inline on the control executor.
@@ -63,7 +64,8 @@ struct NodeSteps {
       nullptr;
   // Joins the node's Background: after a failed build step, before rollback
   // continues, and first in its teardown.
-  folly::coro::Task<void> (*drain)(void* container, NodeId node) = nullptr;
+  folly::coro::movable_task<void> (*drain)(void* container, NodeId node) =
+      nullptr;
   // Set for a node a di::Select may skip: true when its selector chose
   // another alternative. A skipped node is neither built nor torn down, and
   // observers never hear of it.
@@ -100,7 +102,7 @@ struct ScheduleOptions {
 // starts first. Returns the built nodes in completion order. On the first
 // failure, or when the caller cancels, it stops launching, cancels and joins
 // in-flight factories, tears down what was built and throws di::StartupError.
-folly::coro::NowTask<std::vector<NodeId>> runBuild(
+folly::coro::now_task<std::vector<NodeId>> runBuild(
     NodeTable table,
     std::span<const NodeSteps> steps,
     void* container,
@@ -110,7 +112,7 @@ folly::coro::NowTask<std::vector<NodeId>> runBuild(
 // awaits its cleanupAsync, if any, then destroys it. Shielded from caller
 // cancellation; continues past failures and throws di::ShutdownError after
 // every node was released.
-folly::coro::NowTask<void> runTeardown(
+folly::coro::now_task<void> runTeardown(
     NodeTable table,
     std::span<const NodeSteps> steps,
     void* container,

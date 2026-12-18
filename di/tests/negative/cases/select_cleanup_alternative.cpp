@@ -21,7 +21,7 @@ inline bool flag() {
 using FooSelect =
     di::Select<&flag, di::Alt<FooA, di::Ctor<>>, di::Alt<FooB, di::Ctor<>>>;
 struct Flushing : IFoo {
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Flushing&&) {
     co_return;

@@ -62,7 +62,7 @@ std::shared_ptr<di::HangDetector> detectorFor(
       [collected](const di::HangReport& report) { collected->add(report); });
 }
 
-folly::coro::NowTask<void> postAfter(
+folly::coro::now_task<void> postAfter(
     milliseconds delay,
     folly::coro::Baton& gate) {
   co_await folly::coro::sleep(delay);
@@ -70,7 +70,7 @@ folly::coro::NowTask<void> postAfter(
 }
 
 // Builds MixedModule with its factory 1 gated for `gated`, then tears it down.
-folly::coro::NowTask<void> buildGated(
+folly::coro::now_task<void> buildGated(
     std::shared_ptr<di::Observer> observer,
     milliseconds gated) {
   t::Probe probe;

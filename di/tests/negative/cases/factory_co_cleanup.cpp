@@ -27,7 +27,7 @@ struct ConnDeps {
 struct Conn : IConn {
   using Deps = ConnDeps;
   Conn(ConnDeps, Endpoint) {}
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Conn&&) {
     co_return;

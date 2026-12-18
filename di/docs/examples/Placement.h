@@ -104,7 +104,7 @@ class LegacyClient {
 
 struct Metrics {};
 
-inline folly::coro::Task<std::unique_ptr<Metrics>> connectMetrics(
+inline folly::coro::movable_task<std::unique_ptr<Metrics>> connectMetrics(
     const Events& events) {
   co_await folly::coro::sleep(std::chrono::milliseconds(5));
   events.add("metrics connected");

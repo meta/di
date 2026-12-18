@@ -223,7 +223,7 @@ struct IClock {
   virtual ~IClock() = default;
 };
 struct Clock : IClock {};
-inline folly::coro::Task<std::unique_ptr<Clock>> makeClock() {
+inline folly::coro::movable_task<std::unique_ptr<Clock>> makeClock() {
   co_return std::make_unique<Clock>();
 }
 struct AsyncApp : di::Module<
@@ -310,7 +310,7 @@ struct IAsyncDep {
 };
 struct AsyncDep : IAsyncDep, Logged {
   explicit AsyncDep(const Log& log) : Logged(log, "AsyncDep"), log_(log) {}
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       AsyncDep&& self) {
     self.log_.add("cleanup AsyncDep");
@@ -320,7 +320,7 @@ struct AsyncDep : IAsyncDep, Logged {
  private:
   Log log_;
 };
-inline folly::coro::Task<std::unique_ptr<AsyncDep>> makeAsyncDep(
+inline folly::coro::movable_task<std::unique_ptr<AsyncDep>> makeAsyncDep(
     const Log& log) {
   log.add("make AsyncDep");
   co_return std::make_unique<AsyncDep>(log);

@@ -60,7 +60,7 @@ class Database {
     events_.add("~Database");
   }
 
-  friend folly::coro::NowTask<void> tag_invoke(
+  friend folly::coro::now_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Database&& self) {
     co_await folly::coro::sleep(std::chrono::milliseconds(1));
@@ -71,7 +71,7 @@ class Database {
   Events events_;
 };
 
-inline folly::coro::Task<std::unique_ptr<Database>> connectDatabase(
+inline folly::coro::movable_task<std::unique_ptr<Database>> connectDatabase(
     const Events& events) {
   co_await folly::coro::sleep(std::chrono::milliseconds(5));
   events.add("Database connected");
@@ -93,7 +93,7 @@ class CacheRefresher {
   }
 
  private:
-  static folly::coro::Task<void> loop(Events events) {
+  static folly::coro::movable_task<void> loop(Events events) {
     while (true) {
       ++events.state->refreshes;
       co_await folly::coro::sleep(std::chrono::milliseconds(1));

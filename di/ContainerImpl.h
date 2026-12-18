@@ -49,8 +49,8 @@
 
 namespace facebook::di::detail {
 
-using BuildAsyncFn = folly::coro::Task<void> (*)(BuildArgs);
-using CleanupAsyncFn = folly::coro::Task<void> (*)(Slot&);
+using BuildAsyncFn = folly::coro::movable_task<void> (*)(BuildArgs);
+using CleanupAsyncFn = folly::coro::movable_task<void> (*)(Slot&);
 
 template <
     class Node,
@@ -152,7 +152,7 @@ struct NodeOps<
 
   // Only async nodes get a coroutine (rule R8). `a` is by value: the frame
   // owns everything the factory reads while suspended.
-  static folly::coro::Task<void> buildAsync(BuildArgs a) {
+  static folly::coro::movable_task<void> buildAsync(BuildArgs a) {
     publish(
         a.slots[a.self],
         Recipe::adopt(co_await Recipe::factory(arg<R>(a, K)...)));
@@ -171,7 +171,7 @@ struct NodeOps<
 
   // Only impls with the co_cleanup CPO, and counted factories, get one (rule
   // R8).
-  static folly::coro::Task<void> cleanupAsync(Slot& s) {
+  static folly::coro::movable_task<void> cleanupAsync(Slot& s) {
     if constexpr (kFactory) {
       co_await Factory::stop(s);
     } else {
@@ -411,12 +411,12 @@ struct GuardedOps {
       Ops::build(a);
     }
   }
-  static folly::coro::Task<void> buildAsync(BuildArgs a) {
+  static folly::coro::movable_task<void> buildAsync(BuildArgs a) {
     if (detail::guardChosen<M, I>(a.slots)) {
       co_await Ops::buildAsync(a);
     }
   }
-  static folly::coro::Task<void> cleanupAsync(Slot& s) {
+  static folly::coro::movable_task<void> cleanupAsync(Slot& s) {
     if (s.obj != nullptr) {
       co_await Ops::cleanupAsync(s);
     }
@@ -983,14 +983,16 @@ void buildStep(void* view, NodeId n) {
   ThunksFor<M>::thunks.build[n.value](detail::buildArgs<M>(v, n));
 }
 template <class M>
-folly::coro::Task<void> buildAsyncStep(void* view, NodeId n) {
+folly::coro::movable_task<void> buildAsyncStep(void* view, NodeId n) {
   auto& v = *static_cast<RuntimeView*>(view);
   detail::prepareBackground<M>(v, n);
   return ThunksFor<M>::thunks.buildAsync[n.value](detail::buildArgs<M>(v, n));
 }
 // Joins the node's Background. The object stays until the node is destroyed,
 // since the node may hold a reference to it.
-inline folly::coro::Task<void> releaseBackground(RuntimeView& v, NodeId n) {
+inline folly::coro::movable_task<void> releaseBackground(
+    RuntimeView& v,
+    NodeId n) {
   Slot& slot = v.slots[n.value];
   if (slot.background == nullptr) {
     co_return;
@@ -1001,11 +1003,11 @@ inline folly::coro::Task<void> releaseBackground(RuntimeView& v, NodeId n) {
 // Joins what the node started on its Background (the scheduler calls it
 // after a failed build step and first in the node's teardown).
 template <class M>
-folly::coro::Task<void> drainStep(void* view, NodeId n) {
+folly::coro::movable_task<void> drainStep(void* view, NodeId n) {
   return detail::releaseBackground(*static_cast<RuntimeView*>(view), n);
 }
 template <class M>
-folly::coro::Task<void> cleanupAsyncStep(void* view, NodeId n) {
+folly::coro::movable_task<void> cleanupAsyncStep(void* view, NodeId n) {
   return ThunksFor<M>::thunks.cleanupAsync[n.value](
       static_cast<RuntimeView*>(view)->slots[n.value]);
 }
@@ -1205,8 +1207,8 @@ struct NodeOps<
   static constexpr std::size_t kSlots = PlanFor<SM>::N + 1;
 
   struct Node;
-  static folly::coro::Task<void*> enter(void* node, void* seeds);
-  static folly::coro::Task<void> teardown(void* run);
+  static folly::coro::movable_task<void*> enter(void* node, void* seeds);
+  static folly::coro::movable_task<void> teardown(void* run);
   static void drop(void* run) noexcept;
   static Slot* slotsOf(void* run) noexcept;
   static constexpr AsyncScopeOps kOps{
@@ -1271,7 +1273,7 @@ struct NodeOps<
     const P& p = *__builtin_launder(reinterpret_cast<const P*>(s.owner));
     return std::shared_ptr<Key>(p, &p->factory);
   }
-  static folly::coro::Task<void> cleanupAsync(Slot& s) {
+  static folly::coro::movable_task<void> cleanupAsync(Slot& s) {
     co_await (*__builtin_launder(reinterpret_cast<P*>(s.owner)))
         ->live.co_stop();
   }
@@ -1289,7 +1291,7 @@ template <
     bool Shared,
     class... R,
     std::size_t... K>
-folly::coro::Task<void*> NodeOps<
+folly::coro::movable_task<void*> NodeOps<
     ScopeEntry<S, ScopeKind::Async, Ancestors>,
     Ref,
     Shared,
@@ -1339,7 +1341,7 @@ template <
     bool Shared,
     class... R,
     std::size_t... K>
-folly::coro::Task<void> NodeOps<
+folly::coro::movable_task<void> NodeOps<
     ScopeEntry<S, ScopeKind::Async, Ancestors>,
     Ref,
     Shared,
@@ -1686,7 +1688,7 @@ void Container<M>::build()
 }
 
 template <class M>
-folly::coro::Task<void> Container<M>::co_build(BuildOptions options) {
+folly::coro::movable_task<void> Container<M>::co_build(BuildOptions options) {
   if constexpr (detail::ok_v<M>) {
     using S = detail::SchedulerTablesFor<M>;
     if (built_ || execution_ || !builtNodes_.empty()) {
@@ -1760,7 +1762,7 @@ folly::coro::Task<void> Container<M>::co_build(BuildOptions options) {
 }
 
 template <class M>
-folly::coro::Task<void> Container<M>::co_teardown() {
+folly::coro::movable_task<void> Container<M>::co_teardown() {
   if constexpr (detail::ok_v<M>) {
     using S = detail::SchedulerTablesFor<M>;
     if (tearingDown_) {
@@ -1817,10 +1819,11 @@ folly::coro::Task<void> Container<M>::co_teardown() {
 }
 
 template <class M>
-folly::coro::value_or_fatal<folly::coro::Task<>, folly::coro::on_stopped_void>
-Container<M>::co_cleanup(
-    folly::coro::async_closure_private_t,
-    const folly::exception_wrapper*) {
+folly::coro::
+    value_or_fatal<folly::coro::movable_task<>, folly::coro::on_stopped_void>
+    Container<M>::co_cleanup(
+        folly::coro::async_closure_private_t,
+        const folly::exception_wrapper*) {
   auto result = co_await folly::coro::co_awaitTry(co_teardown());
   if (result.hasException()) {
     detail::fatalTeardownWithoutErrorChannel(result.exception());

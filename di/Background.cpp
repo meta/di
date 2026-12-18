@@ -19,8 +19,8 @@ namespace facebook::di {
 namespace {
 
 // Nothing escapes into the scope, whose unhandled failures are fatal.
-folly::coro::Task<void> logFailure(
-    folly::coro::Task<void> task,
+folly::coro::movable_task<void> logFailure(
+    folly::coro::movable_task<void> task,
     std::string key) {
   auto result = co_await folly::coro::co_awaitTry(std::move(task));
   if (result.hasException() &&
@@ -38,7 +38,7 @@ Background::Background(
 
 Background::~Background() = default;
 
-void Background::add(folly::coro::Task<void> task) {
+void Background::add(folly::coro::movable_task<void> task) {
   const std::lock_guard lock(mutex_);
   if (closed_) {
     throw std::logic_error(
@@ -56,7 +56,7 @@ folly::CancellationToken Background::cancellationToken() const {
   return cancel_.getToken();
 }
 
-folly::coro::Task<void> Background::cancelAndJoin() {
+folly::coro::movable_task<void> Background::cancelAndJoin() {
   {
     const std::lock_guard lock(mutex_);
     if (closed_) {
@@ -79,7 +79,7 @@ std::unique_ptr<Background> BackgroundAccess::create(
   return std::unique_ptr<Background>(new Background(std::move(executor), key));
 }
 
-folly::coro::Task<void> BackgroundAccess::cancelAndJoin(
+folly::coro::movable_task<void> BackgroundAccess::cancelAndJoin(
     Background& background) {
   return background.cancelAndJoin();
 }

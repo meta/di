@@ -137,7 +137,7 @@ class Container {
   // Builds every node the Roots reach, starting each once its dependencies
   // are built; async factories overlap while suspended. If any recipe fails,
   // the nodes built so far are torn down and di::StartupError is thrown.
-  folly::coro::Task<void> co_build(BuildOptions options = {});
+  folly::coro::movable_task<void> co_build(BuildOptions options = {});
 
   // folly's async-RAII CPO: `co_await folly::coro::co_cleanup(std::move(c))`
   // tears the built graph down, each node after all its consumers, awaiting
@@ -145,7 +145,7 @@ class Container {
   // di::ShutdownError after releasing every node. Idempotent: a call made
   // while another teardown is in flight completes when that one does (the
   // first caller receives any ShutdownError).
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Container&& c) {
     return c.co_teardown();
@@ -154,10 +154,11 @@ class Container {
   // async_closure's capture protocol, so a Container can be captured with
   // `folly::bind::capture_in_place<Container<M>>(...)`. The protocol has no
   // error channel: a teardown failure there is fatal.
-  folly::coro::value_or_fatal<folly::coro::Task<>, folly::coro::on_stopped_void>
-  co_cleanup(
-      folly::coro::async_closure_private_t,
-      const folly::exception_wrapper*);
+  folly::coro::
+      value_or_fatal<folly::coro::movable_task<>, folly::coro::on_stopped_void>
+      co_cleanup(
+          folly::coro::async_closure_private_t,
+          const folly::exception_wrapper*);
 
   // A key declared di::MaySkip: nullptr when the di::Select that needs it
   // chose another alternative.
@@ -282,7 +283,7 @@ class Container {
   // Out of line in ContainerImpl.h: fires the graph's di: diagnostics when the
   // owner TU instantiates the container.
   void initialize();
-  folly::coro::Task<void> co_teardown();
+  folly::coro::movable_task<void> co_teardown();
   void failIfAsyncTeardownPending() const;
   void unwind() noexcept;
   // Roots that compose separately compiled modules (units) build and tear
@@ -308,12 +309,12 @@ class Container {
 // Runs `body` over the built container `c`, then awaits its teardown on every
 // exit path. A failure of `body` is rethrown after teardown.
 template <class M, class F>
-auto co_withBuilt(Container<M>& c, F body) -> folly::coro::NowTask<
+auto co_withBuilt(Container<M>& c, F body) -> folly::coro::now_task<
     folly::coro::semi_await_result_t<std::invoke_result_t<F&>>> {
   using Result = folly::coro::semi_await_result_t<std::invoke_result_t<F&>>;
   // Calling the body inside a coroutine turns a body that throws before
   // returning its awaitable into a failed Task, so teardown still runs.
-  auto invokeBody = [](F& f) -> folly::coro::NowTask<Result> {
+  auto invokeBody = [](F& f) -> folly::coro::now_task<Result> {
     co_return co_await f();
   };
   auto result = co_await folly::coro::co_awaitTry(invokeBody(body));
@@ -334,7 +335,7 @@ auto co_withBuilt(Container<M>& c, F body) -> folly::coro::NowTask<
 // Builds `c` first; if the build fails it has already rolled back.
 template <class M, class F>
 auto co_withBuilt(Container<M>& c, BuildOptions options, F body)
-    -> folly::coro::NowTask<
+    -> folly::coro::now_task<
         folly::coro::semi_await_result_t<std::invoke_result_t<F&>>> {
   co_await c.co_build(std::move(options));
   co_return co_await di::co_withBuilt(c, std::move(body));

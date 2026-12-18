@@ -17,7 +17,7 @@ struct IToken {
   virtual ~IToken() = default;
 };
 struct Token : IToken {
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Token&&) {
     co_return;

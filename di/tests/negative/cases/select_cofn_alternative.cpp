@@ -18,7 +18,7 @@ struct FooB : IFoo {};
 inline bool flag() {
   return true;
 }
-inline folly::coro::Task<std::unique_ptr<FooA>> makeFooA() {
+inline folly::coro::movable_task<std::unique_ptr<FooA>> makeFooA() {
   co_return std::make_unique<FooA>();
 }
 struct App : di::Module<di::Bind<

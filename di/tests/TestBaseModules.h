@@ -38,7 +38,7 @@ struct Store : IStore {
   bool has(int key) const override {
     return key % 2 == 0;
   }
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Store&&) {
     co_return;
@@ -90,7 +90,7 @@ struct IFailingCleanup {
   virtual ~IFailingCleanup() = default;
 };
 struct FailingCleanup : IFailingCleanup {
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       FailingCleanup&&) {
     throw std::runtime_error("flush failed");
@@ -299,7 +299,7 @@ struct ICache {
   virtual ~ICache() = default;
 };
 struct Cache : ICache {
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Cache&&) {
     co_return;
@@ -315,7 +315,7 @@ struct Fetcher : IFetcher {
   }
 };
 // Records the thread it resumes on, then waits on the probe's gate if set.
-inline folly::coro::Task<std::unique_ptr<Fetcher>> makeFetcher(
+inline folly::coro::movable_task<std::unique_ptr<Fetcher>> makeFetcher(
     const AsyncProbe& probe,
     ICache&) {
   co_await folly::coro::sleep(std::chrono::milliseconds(1));

@@ -60,10 +60,10 @@ void mockDestroyStep(void* view, NodeId n) {
 void fakeBuildStep(void* view, NodeId n) {
   stateOf(view).buildFake(n.value);
 }
-folly::coro::Task<void> fakeBuildAsyncStep(void* view, NodeId n) {
+folly::coro::movable_task<void> fakeBuildAsyncStep(void* view, NodeId n) {
   return stateOf(view).buildFakeAsync(n.value);
 }
-folly::coro::Task<void> fakeCleanupAsyncStep(void* view, NodeId n) {
+folly::coro::movable_task<void> fakeCleanupAsyncStep(void* view, NodeId n) {
   return stateOf(view).cleanupFake(n.value);
 }
 void fakeDestroyStep(void* view, NodeId n) {
@@ -477,11 +477,11 @@ void TestState::buildFake(std::uint32_t node) {
   fakes_[node].build(slots_[node], fakes_[node].requests);
 }
 
-folly::coro::Task<void> TestState::buildFakeAsync(std::uint32_t node) {
+folly::coro::movable_task<void> TestState::buildFakeAsync(std::uint32_t node) {
   return fakes_[node].buildAsync(slots_[node], fakes_[node].requests);
 }
 
-folly::coro::Task<void> TestState::cleanupFake(std::uint32_t node) {
+folly::coro::movable_task<void> TestState::cleanupFake(std::uint32_t node) {
   return fakes_[node].cleanupAsync(slots_[node]);
 }
 
@@ -813,7 +813,7 @@ void TestState::ensure(std::uint32_t node) {
   }
 }
 
-folly::coro::Task<void> TestState::co_ensure(std::uint32_t node) {
+folly::coro::movable_task<void> TestState::co_ensure(std::uint32_t node) {
   requireLive("co_get", node);
   folly::Executor* const current = co_await folly::coro::co_current_executor;
   {
@@ -841,7 +841,7 @@ folly::coro::Task<void> TestState::co_ensure(std::uint32_t node) {
 
 // A container a synchronous get resolved runs on its own ManualExecutor,
 // which nothing drives from a coroutine: tear it down synchronously.
-folly::coro::Task<void> TestState::co_teardown() {
+folly::coro::movable_task<void> TestState::co_teardown() {
   if (mode_ == Mode::Driving) {
     folly::coro::blockingWait(teardown(), &manual_);
     co_return;
@@ -851,7 +851,7 @@ folly::coro::Task<void> TestState::co_teardown() {
 
 // Releases the runtime at the end, and with it the executor it keeps alive:
 // a CO_TEST driver waits for that before it returns.
-folly::coro::Task<void> TestState::teardown() {
+folly::coro::movable_task<void> TestState::teardown() {
   if (mode_ == Mode::Configuring || mode_ == Mode::Failed || tornDown_) {
     co_return;
   }

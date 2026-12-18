@@ -46,9 +46,9 @@ std::string_view reasonOf(SyncBuild why) {
   return "";
 }
 
-folly::coro::NowTask<void> onExecutor(
+folly::coro::now_task<void> onExecutor(
     const folly::Executor::KeepAlive<>& executor,
-    folly::coro::Task<void> task) {
+    folly::coro::movable_task<void> task) {
   if (!executor) {
     co_await std::move(task);
     co_return;
@@ -56,7 +56,7 @@ folly::coro::NowTask<void> onExecutor(
   co_await folly::coro::co_withExecutor(executor, std::move(task));
 }
 
-folly::coro::Task<void>
+folly::coro::movable_task<void>
 syncStep(void (*build)(void*, NodeId), void* container, NodeId n) {
   build(container, n);
   co_return;
@@ -125,7 +125,7 @@ void LazyCore::ensureSync(NodeId n) {
   }
 }
 
-folly::coro::Task<void> LazyCore::co_ensure(NodeId id) {
+folly::coro::movable_task<void> LazyCore::co_ensure(NodeId id) {
   const std::uint32_t n = id.value;
   served_.store(true);
   refuseIfStopped(n);
@@ -162,7 +162,7 @@ folly::coro::Task<void> LazyCore::co_ensure(NodeId id) {
   co_await std::move(done);
 }
 
-folly::coro::Task<void> LazyCore::co_stop(
+folly::coro::movable_task<void> LazyCore::co_stop(
     std::optional<std::chrono::milliseconds> deadline) {
   if (joined_.load()) {
     co_return;
@@ -212,7 +212,7 @@ bool LazyCore::needsJoin() const noexcept {
   return served_.load() && !joined_.load();
 }
 
-folly::coro::Task<void> LazyCore::buildTask(std::uint32_t n) {
+folly::coro::movable_task<void> LazyCore::buildTask(std::uint32_t n) {
   folly::exception_wrapper error = co_await buildDependencies(n);
   if (!error) {
     error = co_await runStep(n);
@@ -246,14 +246,14 @@ folly::coro::Task<void> LazyCore::buildTask(std::uint32_t n) {
 // A failed dependency fails this request but leaves the node unbuilt: only
 // its own build step can poison it. The first failure ends the wait for the
 // others, whose builds go on in the scope for their next requester.
-folly::coro::NowTask<folly::exception_wrapper> LazyCore::buildDependencies(
+folly::coro::now_task<folly::exception_wrapper> LazyCore::buildDependencies(
     std::uint32_t n) {
   folly::CancellationSource firstFailure;
   const auto token = folly::cancellation_token_merge(
       co_await folly::coro::co_current_cancellation_token,
       firstFailure.getToken());
   folly::exception_wrapper error;
-  std::vector<folly::coro::Task<void>> dependencies;
+  std::vector<folly::coro::movable_task<void>> dependencies;
   for (auto e = table_.depBegin[n]; e < table_.depBegin[n + 1]; ++e) {
     dependencies.push_back(
         awaitDependency(NodeId{table_.deps[e]}, token, firstFailure, error));
@@ -263,7 +263,7 @@ folly::coro::NowTask<folly::exception_wrapper> LazyCore::buildDependencies(
 }
 
 // Runs on the control executor like its caller, so `error` needs no lock.
-folly::coro::Task<void> LazyCore::awaitDependency(
+folly::coro::movable_task<void> LazyCore::awaitDependency(
     NodeId d,
     folly::CancellationToken token,
     folly::CancellationSource& firstFailure,
@@ -276,7 +276,7 @@ folly::coro::Task<void> LazyCore::awaitDependency(
   }
 }
 
-folly::coro::NowTask<folly::exception_wrapper> LazyCore::runStep(
+folly::coro::now_task<folly::exception_wrapper> LazyCore::runStep(
     std::uint32_t n) {
   const NodeSteps& step = steps_[n];
   {

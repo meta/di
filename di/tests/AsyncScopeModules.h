@@ -70,7 +70,8 @@ struct Loaded : ILoaded {
  private:
   int id_;
 };
-inline folly::coro::Task<std::unique_ptr<Loaded>> load(Request& request) {
+inline folly::coro::movable_task<std::unique_ptr<Loaded>> load(
+    Request& request) {
   if (request.id < 0) {
     throw std::runtime_error("load failed");
   }
@@ -86,7 +87,7 @@ struct Flushed : IFlushed {
   ~Flushed() override {
     log_.add("-Flushed");
   }
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Flushed&& self) {
     self.log_.add("cleanup Flushed");

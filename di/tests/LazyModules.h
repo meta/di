@@ -129,7 +129,7 @@ class AsyncNode : public I<K> {
 };
 
 template <int K, int... D>
-folly::coro::Task<std::unique_ptr<AsyncNode<K>>> makeAsync(
+folly::coro::movable_task<std::unique_ptr<AsyncNode<K>>> makeAsync(
     const Probe& probe,
     I<D>&...) {
   co_return std::make_unique<AsyncNode<K>>(probe);
@@ -138,7 +138,7 @@ folly::coro::Task<std::unique_ptr<AsyncNode<K>>> makeAsync(
 // Logs "start K", waits on its gate (if the test set one), then constructs;
 // logs "cancelled K" if it saw its token cancelled.
 template <int K, int... D>
-folly::coro::Task<std::unique_ptr<AsyncNode<K>>> makeGated(
+folly::coro::movable_task<std::unique_ptr<AsyncNode<K>>> makeGated(
     const Probe& probe,
     I<D>&...) {
   probe.add("start " + std::to_string(K));
@@ -165,7 +165,7 @@ class CleanupNode : public I<K> {
     probe_.add("-" + std::to_string(K));
   }
 
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       CleanupNode&& self) {
     const Probe probe = self.probe_;
@@ -193,7 +193,7 @@ class CleanupNode : public I<K> {
 // Logs "waiting K", then fails with OperationCancelled once its build is
 // cancelled.
 template <int K>
-folly::coro::Task<std::unique_ptr<AsyncNode<K>>> makeUntilCancelled(
+folly::coro::movable_task<std::unique_ptr<AsyncNode<K>>> makeUntilCancelled(
     const Probe& probe) {
   folly::coro::Baton cancelled;
   const folly::CancellationCallback onCancel(
@@ -206,7 +206,7 @@ folly::coro::Task<std::unique_ptr<AsyncNode<K>>> makeUntilCancelled(
 
 // Logs "stubborn K", then sleeps without looking at its token.
 template <int K>
-folly::coro::Task<std::unique_ptr<AsyncNode<K>>> makeStubborn(
+folly::coro::movable_task<std::unique_ptr<AsyncNode<K>>> makeStubborn(
     const Probe& probe) {
   probe.add("stubborn " + std::to_string(K));
   co_await folly::coro::co_withCancellation(
@@ -214,7 +214,7 @@ folly::coro::Task<std::unique_ptr<AsyncNode<K>>> makeStubborn(
   co_return std::make_unique<AsyncNode<K>>(probe);
 }
 
-inline folly::coro::Task<void> loopUntilCancelled(Probe probe, int k) {
+inline folly::coro::movable_task<void> loopUntilCancelled(Probe probe, int k) {
   try {
     while (true) {
       co_await folly::coro::sleep(std::chrono::milliseconds(1));
@@ -226,7 +226,7 @@ inline folly::coro::Task<void> loopUntilCancelled(Probe probe, int k) {
 
 // Starts a Background loop, then fails.
 template <int K>
-folly::coro::Task<std::unique_ptr<AsyncNode<K>>> makeFailingWithLoop(
+folly::coro::movable_task<std::unique_ptr<AsyncNode<K>>> makeFailingWithLoop(
     const Probe& probe,
     di::Background& background) {
   background.add(loopUntilCancelled(probe, K));

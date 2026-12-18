@@ -132,7 +132,8 @@ struct FakeStore : t::IStore {
   }
   t::IClock& clock;
 };
-folly::coro::Task<std::unique_ptr<FakeStore>> makeFakeStore(t::IClock& clock) {
+folly::coro::movable_task<std::unique_ptr<FakeStore>> makeFakeStore(
+    t::IClock& clock) {
   co_await folly::coro::co_reschedule_on_current_executor;
   co_return std::make_unique<FakeStore>(FakeStoreDeps{clock});
 }

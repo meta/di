@@ -16,7 +16,7 @@ struct IToken {
   virtual ~IToken() = default;
 };
 struct Token : IToken {};
-inline folly::coro::Task<Token> makeToken() {
+inline folly::coro::movable_task<Token> makeToken() {
   co_return Token{};
 }
 struct Mod

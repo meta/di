@@ -18,7 +18,7 @@ struct ICache {
   virtual ~ICache() = default;
 };
 struct Cache : ICache {};
-inline folly::coro::Task<std::unique_ptr<Cache>> makeCache() {
+inline folly::coro::movable_task<std::unique_ptr<Cache>> makeCache() {
   co_return std::make_unique<Cache>();
 }
 struct Unit : di::Module<

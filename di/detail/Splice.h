@@ -88,11 +88,11 @@ class SplicedGraph {
   static const NodeSteps&
   original(void* graph, NodeId node, void*& context, NodeId& local);
   static void build(void* graph, NodeId node);
-  static folly::coro::Task<void> buildAsync(void* graph, NodeId node);
-  static folly::coro::Task<void> cleanupAsync(void* graph, NodeId node);
+  static folly::coro::movable_task<void> buildAsync(void* graph, NodeId node);
+  static folly::coro::movable_task<void> cleanupAsync(void* graph, NodeId node);
   static void destroy(void* graph, NodeId node);
   static folly::Executor::KeepAlive<> executor(void* graph, NodeId node);
-  static folly::coro::Task<void> drain(void* graph, NodeId node);
+  static folly::coro::movable_task<void> drain(void* graph, NodeId node);
   static bool skipped(void* graph, NodeId node);
 
   void numberNodes();

@@ -303,7 +303,8 @@ CO_TEST(ObserverTest, GraphEventsCarryGraphAndRunningSteps) {
   di::Container<t::MixedModule> c{di::provide(probe)};
   std::vector<di::RunningStep> running;
   co_await folly::coro::collectAll(
-      c.co_build({.observer = recorder}), [&]() -> folly::coro::Task<void> {
+      c.co_build({.observer = recorder}),
+      [&]() -> folly::coro::movable_task<void> {
         for (int i = 0; i < 5000; ++i) {
           {
             const std::lock_guard lock(probe.state->mutex);
@@ -459,7 +460,7 @@ CO_TEST(ObserverTest, TeardownEmitsDrainAndDestroyStarts) {
 // Drain, async cleanup and plain destructor nodes each announce their
 // destructor exactly once in an awaited teardown.
 template <class Module>
-folly::coro::Task<void> expectOneDestroyStartPerNode() {
+folly::coro::movable_task<void> expectOneDestroyStartPerNode() {
   auto shared = std::make_shared<Recorder::Shared>();
   t::Probe probe;
   {

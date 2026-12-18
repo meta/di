@@ -113,13 +113,13 @@ std::unique_ptr<WithDeps> makeNull(IB&) {
 int notAFactory(IB&) {
   return 0;
 }
-folly::coro::Task<std::shared_ptr<WithDeps>> makeAsyncWithDeps(IB& b) {
+folly::coro::movable_task<std::shared_ptr<WithDeps>> makeAsyncWithDeps(IB& b) {
   co_return std::make_shared<WithDeps>(WithDepsDeps{b});
 }
-folly::coro::Task<std::unique_ptr<WithDeps>> makeAsyncNull(IB&) {
+folly::coro::movable_task<std::unique_ptr<WithDeps>> makeAsyncNull(IB&) {
   co_return nullptr;
 }
-folly::coro::Task<int> makeAsyncInt(IB&) {
+folly::coro::movable_task<int> makeAsyncInt(IB&) {
   co_return 0;
 }
 } // namespace

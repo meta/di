@@ -57,7 +57,7 @@ template <class M>
 void buildAndTearDown(di::BuildOptions options) {
   t::Probe probe;
   di::Container<M> c{di::provide(probe)};
-  folly::coro::blockingWait([&]() -> folly::coro::NowTask<void> {
+  folly::coro::blockingWait([&]() -> folly::coro::now_task<void> {
     co_await c.co_build(std::move(options));
     co_await folly::coro::co_cleanup(std::move(c));
   }());

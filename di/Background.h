@@ -40,14 +40,14 @@ class Background {
   // Starts `task` on the node's executor. A failure other than cancellation
   // is logged, never rethrown. Throws std::logic_error once the node's
   // teardown or rollback has started.
-  void add(folly::coro::Task<void> task);
+  void add(folly::coro::movable_task<void> task);
   // Cancelled when the node's teardown or rollback starts.
   folly::CancellationToken cancellationToken() const;
 
  private:
   friend struct detail::BackgroundAccess;
   Background(folly::Executor::KeepAlive<> executor, std::string_view key);
-  folly::coro::Task<void> cancelAndJoin();
+  folly::coro::movable_task<void> cancelAndJoin();
 
   folly::Executor::KeepAlive<> executor_;
   std::string key_;
@@ -65,7 +65,7 @@ struct BackgroundAccess {
   static std::unique_ptr<Background> create(
       folly::Executor::KeepAlive<> executor,
       std::string_view key);
-  static folly::coro::Task<void> cancelAndJoin(Background& background);
+  static folly::coro::movable_task<void> cancelAndJoin(Background& background);
 };
 } // namespace detail
 

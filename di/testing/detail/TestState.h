@@ -144,8 +144,8 @@ class TestState {
   void* mock(std::uint32_t node, std::uint64_t mockType);
   // Freezes on first use, then builds `node`'s closure.
   void ensure(std::uint32_t node);
-  folly::coro::Task<void> co_ensure(std::uint32_t node);
-  folly::coro::Task<void> co_teardown();
+  folly::coro::movable_task<void> co_ensure(std::uint32_t node);
+  folly::coro::movable_task<void> co_teardown();
   // From ~TestContainer: tears down what a synchronous use built; reports
   // failures as test failures.
   void tearDownOnDestruction() noexcept;
@@ -154,8 +154,8 @@ class TestState {
   void buildMock(std::uint32_t node);
   void releaseMock(std::uint32_t node);
   void buildFake(std::uint32_t node);
-  folly::coro::Task<void> buildFakeAsync(std::uint32_t node);
-  folly::coro::Task<void> cleanupFake(std::uint32_t node);
+  folly::coro::movable_task<void> buildFakeAsync(std::uint32_t node);
+  folly::coro::movable_task<void> cleanupFake(std::uint32_t node);
   void releaseFake(std::uint32_t node);
 
  private:
@@ -173,7 +173,7 @@ class TestState {
   void requireConfiguring(std::string_view call, std::uint32_t node) const;
   // Throws StoppedError once the container was torn down.
   void requireLive(std::string_view call, std::uint32_t node) const;
-  folly::coro::Task<void> teardown();
+  folly::coro::movable_task<void> teardown();
   void releasePresets() noexcept;
   // Per group owner: whether the group is mocked with the choices so far.
   std::vector<bool> mockedGroups() const;

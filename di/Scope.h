@@ -194,8 +194,8 @@ struct ScopedAccess {
 // What an async scope factory and its handles call, compiled in the
 // enclosing owner TU. `run` is one entered scope's state.
 struct AsyncScopeOps {
-  folly::coro::Task<void*> (*enter)(void* node, void* seeds) = nullptr;
-  folly::coro::Task<void> (*teardown)(void* run) = nullptr;
+  folly::coro::movable_task<void*> (*enter)(void* node, void* seeds) = nullptr;
+  folly::coro::movable_task<void> (*teardown)(void* run) = nullptr;
   // A handle destroyed without its teardown: fatal when the scope has an
   // async teardown step, a synchronous teardown otherwise.
   void (*drop)(void* run) noexcept = nullptr;
@@ -323,7 +323,7 @@ class AsyncEntered {
 
   // Tears the scope down, each object after all its consumers, awaiting
   // co_cleanup steps; throws di::ShutdownError after releasing every object.
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       AsyncEntered&& scope) {
     return teardown(scope.ops_, std::exchange(scope.run_, nullptr));
@@ -334,7 +334,7 @@ class AsyncEntered {
   AsyncEntered(void* run, const detail::AsyncScopeOps* ops) noexcept
       : run_(run), ops_(ops) {}
 
-  static folly::coro::Task<void> teardown(
+  static folly::coro::movable_task<void> teardown(
       const detail::AsyncScopeOps* ops,
       void* run) {
     if (run != nullptr) {
@@ -379,13 +379,13 @@ class AsyncScopeFactory<S(Seeds...)> {
   // Builds the scope; on failure it has rolled back and throws
   // di::StartupError. Throws di::StoppedError once the container's
   // teardown started.
-  folly::coro::Task<AsyncEntered<S>> co_enter(Seeds... seeds) const;
+  folly::coro::movable_task<AsyncEntered<S>> co_enter(Seeds... seeds) const;
 
   // Enters the scope, runs `body` on it, and awaits the scope's teardown on
   // every exit path. A failure of `body` is rethrown after teardown.
   template <class F>
   auto co_withScope(Seeds... seeds, F body) const
-      -> folly::coro::NowTask<folly::coro::semi_await_result_t<
+      -> folly::coro::now_task<folly::coro::semi_await_result_t<
           std::invoke_result_t<F&, AsyncEntered<S>&>>>;
 
  private:
@@ -431,8 +431,8 @@ Entered<S> ScopeFactory<S(Seeds...)>::enter(Seeds... seeds) const {
 }
 
 template <class S, class... Seeds>
-folly::coro::Task<AsyncEntered<S>> AsyncScopeFactory<S(Seeds...)>::co_enter(
-    Seeds... seeds) const {
+folly::coro::movable_task<AsyncEntered<S>>
+AsyncScopeFactory<S(Seeds...)>::co_enter(Seeds... seeds) const {
   std::tuple<Seeds&&...> refs{std::move(seeds)...};
   void* run = co_await ops_->enter(node_, &refs);
   co_return detail::EnteredAccess::makeAsync<S>(run, ops_);
@@ -441,7 +441,7 @@ folly::coro::Task<AsyncEntered<S>> AsyncScopeFactory<S(Seeds...)>::co_enter(
 template <class S, class... Seeds>
 template <class F>
 auto AsyncScopeFactory<S(Seeds...)>::co_withScope(Seeds... seeds, F body) const
-    -> folly::coro::NowTask<folly::coro::semi_await_result_t<
+    -> folly::coro::now_task<folly::coro::semi_await_result_t<
         std::invoke_result_t<F&, AsyncEntered<S>&>>> {
   using Result = folly::coro::semi_await_result_t<
       std::invoke_result_t<F&, AsyncEntered<S>&>>;
@@ -449,7 +449,7 @@ auto AsyncScopeFactory<S(Seeds...)>::co_withScope(Seeds... seeds, F body) const
   // Calling the body inside a coroutine turns a body that throws before
   // returning its awaitable into a failed Task, so teardown still runs.
   auto invokeBody = [](F& f,
-                       AsyncEntered<S>& s) -> folly::coro::NowTask<Result> {
+                       AsyncEntered<S>& s) -> folly::coro::now_task<Result> {
     co_return co_await f(s);
   };
   auto result = co_await folly::coro::co_awaitTry(invokeBody(body, scope));

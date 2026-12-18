@@ -29,7 +29,7 @@ using LeafBind = di::Bind<I<K>, Leaf<K>, di::Ctor<>>;
 template <int K, int D>
 using DepBind = di::Bind<I<K>, Dep<K, D>, di::Ctor<I<D>&>>;
 struct Conn : I<0> {
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Conn&&) {
     co_return;

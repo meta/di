@@ -84,11 +84,11 @@ class LazyCore {
   // container-owned scope under the container's own token. Cancelling the
   // caller abandons only its own wait (folly::OperationCancelled); the build
   // goes on for the next requester.
-  folly::coro::Task<void> co_ensure(NodeId n);
+  folly::coro::movable_task<void> co_ensure(NodeId n);
   // Refuses every later request (di::StoppedError), cancels the builds in
   // flight and waits for them; past `deadline` it aborts, naming the nodes
   // still building.
-  folly::coro::Task<void> co_stop(
+  folly::coro::movable_task<void> co_stop(
       std::optional<std::chrono::milliseconds> deadline);
   // co_ensure was called and co_stop has not run since.
   bool needsJoin() const noexcept;
@@ -118,15 +118,15 @@ class LazyCore {
       const;
   void refuseIfStopped(std::uint32_t requested) const;
   // Runs on the control executor, inside scope_; settles every waiter of n.
-  folly::coro::Task<void> buildTask(std::uint32_t n);
-  folly::coro::NowTask<folly::exception_wrapper> buildDependencies(
+  folly::coro::movable_task<void> buildTask(std::uint32_t n);
+  folly::coro::now_task<folly::exception_wrapper> buildDependencies(
       std::uint32_t n);
-  folly::coro::Task<void> awaitDependency(
+  folly::coro::movable_task<void> awaitDependency(
       NodeId d,
       folly::CancellationToken token,
       folly::CancellationSource& firstFailure,
       folly::exception_wrapper& error);
-  folly::coro::NowTask<folly::exception_wrapper> runStep(std::uint32_t n);
+  folly::coro::now_task<folly::exception_wrapper> runStep(std::uint32_t n);
   std::string building() const;
   NodeEvent event(std::uint32_t n) const;
   std::string name(std::uint32_t n) const;

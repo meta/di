@@ -19,7 +19,7 @@ struct ICache {
   virtual ~ICache() = default;
 };
 class Cache;
-folly::coro::Task<std::unique_ptr<Cache>> makeCache();
+folly::coro::movable_task<std::unique_ptr<Cache>> makeCache();
 struct CacheUnit : di::Module<
                        di::Bind<ICache, Cache, di::CoFn<&makeCache>>,
                        di::Export<ICache, Cache, di::Async>> {};

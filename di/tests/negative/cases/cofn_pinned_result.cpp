@@ -31,7 +31,7 @@ struct Pinned : I<1> {
   explicit Pinned(I<0>&) {}
   Pinned(const Pinned&) = delete;
 };
-folly::coro::Task<Pinned> makePinned(I<0>&);
+folly::coro::movable_task<Pinned> makePinned(I<0>&);
 struct CoFnPinned
     : di::Module<LeafBind<0>, di::Bind<I<1>, Pinned, di::CoFn<&makePinned>>> {};
 } // namespace di_diag_test

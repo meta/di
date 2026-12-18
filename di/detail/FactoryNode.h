@@ -57,7 +57,7 @@ class FactoryNode<
     return std::shared_ptr<Key>(p, &p->factory_);
   }
   // The node's teardown step.
-  static folly::coro::Task<void> stop(Slot& s) {
+  static folly::coro::movable_task<void> stop(Slot& s) {
     return owner(s)->count_.co_stop();
   }
   // A consumer may still hold the factory through shared ownership; its calls

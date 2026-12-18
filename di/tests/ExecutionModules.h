@@ -104,7 +104,7 @@ class Server : public IServer {
     trace_.record(evb_->isInEventBaseThread() ? "-server" : "-server off loop");
   }
 
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Server&& self) {
     self.trace_.record(
@@ -130,7 +130,7 @@ struct ITicker {
 class Ticker : public ITicker {
  public:
   Ticker(const Trace& trace, di::Background& background) {
-    background.add([](Trace trace) -> folly::coro::Task<void> {
+    background.add([](Trace trace) -> folly::coro::movable_task<void> {
       trace.record("ticker task");
       co_return;
     }(trace));
@@ -245,7 +245,7 @@ struct IAwaiting {
   virtual ~IAwaiting() = default;
 };
 class Awaiting : public IAwaiting {};
-inline folly::coro::Task<std::unique_ptr<Awaiting>> makeAwaiting(
+inline folly::coro::movable_task<std::unique_ptr<Awaiting>> makeAwaiting(
     const Trace& trace) {
   trace.record("awaiting");
   co_await folly::coro::sleep(std::chrono::milliseconds(150));

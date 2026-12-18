@@ -141,16 +141,17 @@ struct NotIncluded;
 struct IncompleteImpl : di::Module<di::Bind<I<0>, NotIncluded>> {};
 
 struct Conn : I<0> {
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Conn&&) {
     co_return;
   }
 };
-inline folly::coro::Task<std::unique_ptr<Dep<1, 0>>> makeCache(I<0>& conn) {
+inline folly::coro::movable_task<std::unique_ptr<Dep<1, 0>>> makeCache(
+    I<0>& conn) {
   co_return std::make_unique<Dep<1, 0>>(conn);
 }
-inline folly::coro::Task<int> makeAsyncInt(I<0>&) {
+inline folly::coro::movable_task<int> makeAsyncInt(I<0>&) {
   co_return 0;
 }
 struct SyncOnlyAsync : di::Module<

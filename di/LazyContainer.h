@@ -158,7 +158,7 @@ class LazyContainer {
   // the caller abandons only its wait (folly::OperationCancelled). Throws
   // di::StartupError when a node of the closure fails.
   template <class T>
-  folly::coro::Task<detail::KeyObject<T>&> co_get() {
+  folly::coro::movable_task<detail::KeyObject<T>&> co_get() {
     if constexpr (detail::maySkip_v<M, T>) {
       FOLLY_PUSH_WARNING
       FOLLY_CLANG_DISABLE_WARNING("-Wc++26-extensions")
@@ -187,7 +187,7 @@ class LazyContainer {
   // tryGet() with co_get()'s build: nullptr when the di::Select that needs T
   // chose another alternative.
   template <class T>
-  folly::coro::NowTask<detail::KeyObject<T>*> co_tryGet() {
+  folly::coro::now_task<detail::KeyObject<T>*> co_tryGet() {
     detail::checkTryGet<M, T>();
     constexpr std::uint32_t i = Storage::template nodeOf<T>();
     co_await co_ensure(i);
@@ -200,7 +200,7 @@ class LazyContainer {
   }
 
   template <class T>
-  folly::coro::NowTask<std::shared_ptr<detail::KeyObject<T>>> co_shared() {
+  folly::coro::now_task<std::shared_ptr<detail::KeyObject<T>>> co_shared() {
     if constexpr (detail::maySkip_v<M, T>) {
       FOLLY_PUSH_WARNING
       FOLLY_CLANG_DISABLE_WARNING("-Wc++26-extensions")
@@ -266,7 +266,7 @@ class LazyContainer {
   // folly's async-RAII CPO: waits for the builds co_get started, then tears
   // down what was built, each node after all its consumers. Throws
   // di::ShutdownError after releasing every node.
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       LazyContainer&& c) {
     return c.co_teardown();
@@ -275,10 +275,11 @@ class LazyContainer {
   // async_closure's capture protocol, so a LazyContainer can be captured with
   // `folly::bind::capture_in_place<LazyContainer<M>>(...)`. The protocol has
   // no error channel: a teardown failure there is fatal.
-  folly::coro::value_or_fatal<folly::coro::Task<>, folly::coro::on_stopped_void>
-  co_cleanup(
-      folly::coro::async_closure_private_t,
-      const folly::exception_wrapper*);
+  folly::coro::
+      value_or_fatal<folly::coro::movable_task<>, folly::coro::on_stopped_void>
+      co_cleanup(
+          folly::coro::async_closure_private_t,
+          const folly::exception_wrapper*);
 
  private:
   using Storage = detail::Storage<M>;
@@ -293,9 +294,9 @@ class LazyContainer {
   // Out of line in LazyContainerImpl.h.
   void initialize(LazyOptions options);
   void ensure(std::uint32_t node);
-  folly::coro::Task<void> co_ensure(std::uint32_t node);
-  folly::coro::NowTask<void> co_stopBuilds(const folly::Executor* current);
-  folly::coro::Task<void> co_teardown();
+  folly::coro::movable_task<void> co_ensure(std::uint32_t node);
+  folly::coro::now_task<void> co_stopBuilds(const folly::Executor* current);
+  folly::coro::movable_task<void> co_teardown();
 
   Storage storage_;
   // A shared_ptr, so TUs that only hold a container never need the type.

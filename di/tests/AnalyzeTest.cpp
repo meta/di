@@ -55,13 +55,13 @@ struct Diamond : di::Module<
 
 template <int K>
 struct CleanupLeaf : I<K> {
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       CleanupLeaf&&) {
     co_return;
   }
 };
-folly::coro::Task<std::unique_ptr<Dep<1, 0>>> makeDep1(I<0>& zero) {
+folly::coro::movable_task<std::unique_ptr<Dep<1, 0>>> makeDep1(I<0>& zero) {
   co_return std::make_unique<Dep<1, 0>>(zero);
 }
 // Diamond with an async teardown at 0 and an async build at 1.

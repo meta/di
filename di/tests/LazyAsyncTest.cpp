@@ -51,7 +51,7 @@ std::size_t at(const std::vector<std::string>& log, const std::string& e) {
 }
 
 // Bounded wait for something another task logs.
-folly::coro::Task<void> until(std::function<bool()> done) {
+folly::coro::movable_task<void> until(std::function<bool()> done) {
   for (int i = 0; i < 5000 && !done(); ++i) {
     co_await folly::coro::sleep(std::chrono::milliseconds(1));
   }
@@ -112,7 +112,7 @@ CO_TEST(LazyAsyncTest, IndependentFactoriesOverlap) {
   probe.state->gates = {{2, &gate2}, {3, &gate3}};
   di::LazyContainer<t::LazyAsync> c{di::provide(probe)};
   co_await folly::coro::collectAll(
-      c.co_get<t::I<4>>(), [&]() -> folly::coro::NowTask<void> {
+      c.co_get<t::I<4>>(), [&]() -> folly::coro::now_task<void> {
         co_await until([&] {
           const auto log = probe.log();
           return count(log, "start 2") == 1 && count(log, "start 3") == 1;
@@ -137,7 +137,7 @@ CO_TEST(LazyAsyncTest, ConcurrentRequestersShareOneBuild) {
       c.co_get<t::I<2>>(),
       c.co_get<t::I<2>>(),
       c.co_get<t::I<2>>(),
-      [&]() -> folly::coro::NowTask<void> {
+      [&]() -> folly::coro::now_task<void> {
         co_await until([&] { return count(probe.log(), "start 2") == 1; });
         gate.post();
       }());
@@ -158,7 +158,7 @@ CO_TEST(LazyAsyncTest, CancelledRequesterLeavesTheBuildRunning) {
       folly::coro::co_awaitTry(
           folly::coro::co_withCancellation(
               requester.getToken(), c.co_get<t::I<2>>())),
-      [&]() -> folly::coro::NowTask<void> {
+      [&]() -> folly::coro::now_task<void> {
         co_await until([&] { return count(probe.log(), "start 2") == 1; });
         requester.requestCancellation();
         gate.post();
@@ -194,7 +194,7 @@ CO_TEST(LazyAsyncTest, SiblingOfAFailedDependencyStaysBuilt) {
   di::LazyContainer<t::LazyAsync> c{di::provide(probe)};
   auto [root, released] = co_await folly::coro::collectAll(
       folly::coro::co_awaitTry(c.co_get<t::I<4>>()),
-      [&]() -> folly::coro::NowTask<void> {
+      [&]() -> folly::coro::now_task<void> {
         co_await until([&] {
           return probe.attempts(3) == 1 && count(probe.log(), "start 2") == 1;
         });
@@ -216,7 +216,7 @@ CO_TEST(LazyAsyncTest, SyncAndAsyncRequestersShareNodes) {
   for (int i = 0; i < 8; ++i) {
     threads.emplace_back([&] { c.get<t::I<2>>(); });
   }
-  std::vector<folly::coro::Task<t::I<2>&>> requests;
+  std::vector<folly::coro::movable_task<t::I<2>&>> requests;
   for (int i = 0; i < 8; ++i) {
     requests.push_back(c.co_get<t::I<2>>());
   }
@@ -329,7 +329,7 @@ CO_TEST(LazyAsyncTest, RequestsAfterTeardownStartsAreRefused) {
   co_await c.co_get<t::I<1>>();
   auto [inFlight, stopped] = co_await folly::coro::collectAll(
       folly::coro::co_awaitTry(c.co_get<t::I<6>>()),
-      [&]() -> folly::coro::NowTask<void> {
+      [&]() -> folly::coro::now_task<void> {
         co_await until([&] { return count(probe.log(), "waiting 6") == 1; });
         co_await folly::coro::co_cleanup(std::move(c));
       }());
@@ -360,13 +360,13 @@ CO_TEST(LazyAsyncTest, ConcurrentTeardownCallersShareItsFailure) {
   // NOLINTBEGIN(bugprone-use-after-move)
   auto [first, second, unused] = co_await folly::coro::collectAll(
       folly::coro::co_awaitTry(folly::coro::co_cleanup(std::move(c))),
-      [&]() -> folly::coro::NowTask<folly::Try<void>> {
+      [&]() -> folly::coro::now_task<folly::Try<void>> {
         co_await until([&] { return count(probe.log(), "c0") == 1; });
         secondStarted = true;
         co_return co_await folly::coro::co_awaitTry(
             folly::coro::co_cleanup(std::move(c)));
       }(),
-      [&]() -> folly::coro::NowTask<void> {
+      [&]() -> folly::coro::now_task<void> {
         co_await until([&] { return secondStarted; });
         gate.post();
       }());
@@ -448,7 +448,7 @@ CO_TEST(LazyAsyncTest, RequesterWaitingOnADependencyGetsStartupErrorOnStop) {
   di::LazyContainer<t::LazyStop> c{di::provide(probe)};
   auto [inFlight, stopped] = co_await folly::coro::collectAll(
       folly::coro::co_awaitTry(c.co_get<t::I<7>>()),
-      [&]() -> folly::coro::NowTask<void> {
+      [&]() -> folly::coro::now_task<void> {
         co_await until([&] { return count(probe.log(), "waiting 6") == 1; });
         co_await folly::coro::co_cleanup(std::move(c));
       }());
@@ -488,7 +488,7 @@ TEST(LazyAsyncDeathTest, TeardownDeadlineBoundsBuildsInFlight) {
         folly::coro::blockingWait(
             folly::coro::collectAll(
                 folly::coro::co_awaitTry(c.co_get<t::I<8>>()),
-                [&]() -> folly::coro::NowTask<void> {
+                [&]() -> folly::coro::now_task<void> {
                   co_await until(
                       [&] { return count(probe.log(), "stubborn 8") == 1; });
                   co_await folly::coro::co_cleanup(std::move(c));

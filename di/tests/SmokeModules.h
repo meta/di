@@ -53,7 +53,7 @@ struct IServer {
 template <class I>
 class Flushing : public I {
  public:
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Flushing&&) {
     co_await folly::coro::sleep(milliseconds(30));
@@ -63,12 +63,14 @@ class Flushing : public I {
 using Store = Flushing<IStore>;
 using Cache = Flushing<ICache>;
 
-inline folly::coro::Task<std::unique_ptr<Store>> makeStore(const Config&) {
+inline folly::coro::movable_task<std::unique_ptr<Store>> makeStore(
+    const Config&) {
   co_await folly::coro::sleep(milliseconds(5));
   co_return std::make_unique<Store>();
 }
 
-inline folly::coro::Task<std::unique_ptr<Cache>> makeCache(const Config&) {
+inline folly::coro::movable_task<std::unique_ptr<Cache>> makeCache(
+    const Config&) {
   co_await folly::coro::sleep(milliseconds(5));
   co_return std::make_unique<Cache>();
 }
@@ -76,7 +78,7 @@ inline folly::coro::Task<std::unique_ptr<Cache>> makeCache(const Config&) {
 class Index : public IIndex {};
 
 // Slow enough for a 20 ms HangDetector threshold.
-inline folly::coro::Task<std::unique_ptr<Index>> makeIndex(IStore&) {
+inline folly::coro::movable_task<std::unique_ptr<Index>> makeIndex(IStore&) {
   co_await folly::coro::sleep(milliseconds(80));
   co_return std::make_unique<Index>();
 }
@@ -89,7 +91,8 @@ class Metrics : public IMetrics {
   }
 
  private:
-  static folly::coro::Task<void> sample(std::shared_ptr<std::atomic<int>> n) {
+  static folly::coro::movable_task<void> sample(
+      std::shared_ptr<std::atomic<int>> n) {
     try {
       while (true) {
         ++*n;

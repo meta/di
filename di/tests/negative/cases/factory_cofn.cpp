@@ -29,7 +29,7 @@ struct Conn : IConn {
   using Deps = ConnDeps;
   Conn(ConnDeps, Endpoint) {}
 };
-inline folly::coro::Task<std::unique_ptr<Conn>> makeConn() {
+inline folly::coro::movable_task<std::unique_ptr<Conn>> makeConn() {
   co_return nullptr;
 }
 struct Mod : di::Module<

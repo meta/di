@@ -133,7 +133,7 @@ class CleanupNode : public I<K> {
   explicit CleanupNode(const Probe& probe, I<D>&...)
       : probe_(probe), lifetime_(probe) {}
 
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       CleanupNode&& self) {
     const Probe probe = self.probe_;
@@ -168,7 +168,7 @@ class AsyncNode : public I<K> {
 // Suspends on its gate (if the test set one) and once more on the executor,
 // so other ready nodes can run in between.
 template <int K, int... D>
-folly::coro::Task<std::unique_ptr<AsyncNode<K>>> makeAsyncNode(
+folly::coro::movable_task<std::unique_ptr<AsyncNode<K>>> makeAsyncNode(
     const Probe& probe,
     I<D>&...) {
   probe.enter();
@@ -187,7 +187,7 @@ folly::coro::Task<std::unique_ptr<AsyncNode<K>>> makeAsyncNode(
 
 // Suspends until the build is cancelled, then fails with OperationCancelled.
 template <int K>
-folly::coro::Task<std::unique_ptr<AsyncNode<K>>> makeUntilCancelled(
+folly::coro::movable_task<std::unique_ptr<AsyncNode<K>>> makeUntilCancelled(
     const Probe& probe) {
   folly::coro::Baton cancelled;
   const folly::CancellationCallback onCancel(
@@ -235,7 +235,7 @@ struct CleanupDiamond : di::Module<
 inline const std::vector<std::vector<int>> kDiamondDeps{{}, {0}, {0}, {1, 2}};
 
 // Ticks until its Background is cancelled, then logs its exit.
-inline folly::coro::Task<void> tickUntilCancelled(Probe probe, int k) {
+inline folly::coro::movable_task<void> tickUntilCancelled(Probe probe, int k) {
   try {
     while (true) {
       ++probe.state->ticks;
@@ -262,9 +262,8 @@ class LoopNode : public I<K> {
 };
 
 // Starts a Background loop, then fails.
-inline folly::coro::Task<std::unique_ptr<AsyncNode<2>>> makeFailingWithLoop(
-    const Probe& probe,
-    di::Background& background) {
+inline folly::coro::movable_task<std::unique_ptr<AsyncNode<2>>>
+makeFailingWithLoop(const Probe& probe, di::Background& background) {
   background.add(tickUntilCancelled(probe, 2));
   co_await folly::coro::co_reschedule_on_current_executor;
   throw Injected(2);
@@ -284,11 +283,12 @@ class KeepsBackground : public I<K> {
             : "-" + std::to_string(K) + " live");
   }
 
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       KeepsBackground&& self) {
     try {
-      self.background_.add([]() -> folly::coro::Task<void> { co_return; }());
+      self.background_.add(
+          []() -> folly::coro::movable_task<void> { co_return; }());
       self.probe_.add("added");
     } catch (const std::logic_error&) {
       self.probe_.add("refused");
@@ -352,7 +352,7 @@ class SleepyConstructor : public I<K> {
   }
 };
 // Sleeps without looking at its cancellation token.
-inline folly::coro::Task<void> sleepIgnoringCancellation() {
+inline folly::coro::movable_task<void> sleepIgnoringCancellation() {
   co_await folly::coro::co_withCancellation(
       folly::CancellationToken{}, folly::coro::sleep(std::chrono::seconds(10)));
 }
@@ -364,7 +364,7 @@ class StubbornLoopNode : public I<K> {
   }
 };
 template <int K>
-folly::coro::Task<std::unique_ptr<AsyncNode<K>>> makeStubborn(
+folly::coro::movable_task<std::unique_ptr<AsyncNode<K>>> makeStubborn(
     const Probe& probe) {
   co_await sleepIgnoringCancellation();
   co_return std::make_unique<AsyncNode<K>>(probe);
@@ -419,8 +419,8 @@ extern template class facebook::di::Container<di_async_test::InnerModule>;
 
 namespace di_async_test {
 
-inline folly::coro::Task<std::unique_ptr<di::Container<InnerModule>>> makeInner(
-    const Probe& probe) {
+inline folly::coro::movable_task<std::unique_ptr<di::Container<InnerModule>>>
+makeInner(const Probe& probe) {
   auto inner = std::make_unique<di::Container<InnerModule>>(di::provide(probe));
   co_await inner->co_build();
   co_return inner;

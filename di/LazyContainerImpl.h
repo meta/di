@@ -137,13 +137,14 @@ void LazyContainer<M>::ensure(std::uint32_t node) {
 }
 
 template <class M>
-folly::coro::Task<void> LazyContainer<M>::co_ensure(std::uint32_t node) {
+folly::coro::movable_task<void> LazyContainer<M>::co_ensure(
+    std::uint32_t node) {
   return runtime_->core.co_ensure(detail::NodeId{node});
 }
 
 // Stops building, then screens the builds that finished while stopping too.
 template <class M>
-folly::coro::NowTask<void> LazyContainer<M>::co_stopBuilds(
+folly::coro::now_task<void> LazyContainer<M>::co_stopBuilds(
     const folly::Executor* current) {
   auto& runtime = *runtime_;
   co_await runtime.core.co_stop(runtime.execution->teardownDeadline);
@@ -152,7 +153,7 @@ folly::coro::NowTask<void> LazyContainer<M>::co_stopBuilds(
 }
 
 template <class M>
-folly::coro::Task<void> LazyContainer<M>::co_teardown() {
+folly::coro::movable_task<void> LazyContainer<M>::co_teardown() {
   if constexpr (detail::ok_v<M>) {
     using S = detail::SchedulerTablesFor<M>;
     auto& runtime = *runtime_;
@@ -206,10 +207,11 @@ folly::coro::Task<void> LazyContainer<M>::co_teardown() {
 }
 
 template <class M>
-folly::coro::value_or_fatal<folly::coro::Task<>, folly::coro::on_stopped_void>
-LazyContainer<M>::co_cleanup(
-    folly::coro::async_closure_private_t,
-    const folly::exception_wrapper*) {
+folly::coro::
+    value_or_fatal<folly::coro::movable_task<>, folly::coro::on_stopped_void>
+    LazyContainer<M>::co_cleanup(
+        folly::coro::async_closure_private_t,
+        const folly::exception_wrapper*) {
   auto result = co_await folly::coro::co_awaitTry(co_teardown());
   if (result.hasException()) {
     detail::fatalTeardownWithoutErrorChannel(result.exception());

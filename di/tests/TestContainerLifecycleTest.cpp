@@ -144,7 +144,7 @@ TEST(
     TestContainerLifecycleDeathTest,
     CoGetContainerDestroyedWithoutCleanupDies) {
   EXPECT_DEATH(
-      folly::coro::blockingWait([]() -> folly::coro::NowTask<void> {
+      folly::coro::blockingWait([]() -> folly::coro::now_task<void> {
         t::AsyncProbe probe;
         TestContainer<t::AsyncBase> c;
         c.provide(probe);

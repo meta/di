@@ -66,7 +66,8 @@ class Both : public IA, public IB, public IC {
   Log log_;
 };
 
-inline folly::coro::Task<std::unique_ptr<Both>> makeBoth(const Log& log) {
+inline folly::coro::movable_task<std::unique_ptr<Both>> makeBoth(
+    const Log& log) {
   co_return std::make_unique<Both>(log);
 }
 

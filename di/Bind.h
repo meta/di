@@ -26,7 +26,7 @@ struct Ctor {};
 template <auto F>
 struct Fn {};
 // An async recipe: a coroutine factory whose parameters are injected like
-// constructor parameters, returning folly::coro::Task<Impl>, or a
+// constructor parameters, returning folly::coro::movable_task<Impl>, or a
 // unique_ptr/shared_ptr to it.
 template <auto F>
 struct CoFn {};

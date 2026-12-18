@@ -152,7 +152,7 @@ void syncBuild(void* container, NodeId id) {
   fake(container).log.push_back("build " + std::to_string(node));
 }
 
-folly::coro::Task<void> asyncBuild(void* container, NodeId id) {
+folly::coro::movable_task<void> asyncBuild(void* container, NodeId id) {
   const std::uint32_t node = id.value;
   auto& f = fake(container);
   f.log.push_back("start " + std::to_string(node));
@@ -168,7 +168,7 @@ folly::coro::Task<void> asyncBuild(void* container, NodeId id) {
 }
 
 // Suspends until the build is cancelled.
-folly::coro::Task<void> awaitCancellation(void* container, NodeId id) {
+folly::coro::movable_task<void> awaitCancellation(void* container, NodeId id) {
   const std::uint32_t node = id.value;
   folly::coro::Baton cancelled;
   const folly::CancellationCallback onCancel(
@@ -179,7 +179,7 @@ folly::coro::Task<void> awaitCancellation(void* container, NodeId id) {
   throw folly::OperationCancelled{};
 }
 
-folly::coro::Task<void> cleanup(void* container, NodeId id) {
+folly::coro::movable_task<void> cleanup(void* container, NodeId id) {
   const std::uint32_t node = id.value;
   fake(container).log.push_back("cleanup " + std::to_string(node));
   co_return;
@@ -242,7 +242,7 @@ class CountingExecutor : public folly::Executor {
   std::atomic<int> held_{0};
 };
 
-folly::coro::NowTask<ScheduleOptions> currentOptions(
+folly::coro::now_task<ScheduleOptions> currentOptions(
     std::optional<std::size_t> cap = std::nullopt) {
   co_return ScheduleOptions{
       .control =
@@ -336,7 +336,7 @@ CO_TEST(SchedulerTest, AsyncNodesRunConcurrently) {
   folly::coro::Baton gate0;
   folly::coro::Baton gate1;
   f.gates = {{0, &gate0}, {1, &gate1}};
-  auto releaseWhenBothStarted = [&]() -> folly::coro::NowTask<void> {
+  auto releaseWhenBothStarted = [&]() -> folly::coro::now_task<void> {
     for (int i = 0; i < 100 && f.inFlight < 2; ++i) {
       co_await folly::coro::co_reschedule_on_current_executor;
     }
@@ -358,7 +358,7 @@ CO_TEST(SchedulerTest, MaxConcurrencyCap) {
   folly::coro::Baton gate0;
   folly::coro::Baton gate1;
   f.gates = {{0, &gate0}, {1, &gate1}};
-  auto releaseAfterSettling = [&]() -> folly::coro::NowTask<void> {
+  auto releaseAfterSettling = [&]() -> folly::coro::now_task<void> {
     for (int i = 0; i < 100; ++i) {
       co_await folly::coro::co_reschedule_on_current_executor;
     }
@@ -445,7 +445,7 @@ CO_TEST(SchedulerTest, OffloadedStepsRespectTheCap) {
   f.offloaded = {0, 1};
   f.blockingGates = {{0, &gate0}, {1, &gate1}};
   f.firstStarted = &started;
-  auto releaseAfterOneStarted = [&]() -> folly::coro::NowTask<void> {
+  auto releaseAfterOneStarted = [&]() -> folly::coro::now_task<void> {
     co_await started;
     // Time for a second step to start, if the cap let it.
     co_await folly::coro::sleep(std::chrono::milliseconds(50));

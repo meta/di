@@ -39,7 +39,7 @@ void ProductCount::stop() noexcept {
   state_.fetch_or(kStopped);
 }
 
-folly::coro::Task<void> ProductCount::co_stop() {
+folly::coro::movable_task<void> ProductCount::co_stop() {
   if ((state_.fetch_or(kStopped) & ~kStopped) == 0) {
     co_return;
   }

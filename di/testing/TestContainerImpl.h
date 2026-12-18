@@ -455,12 +455,13 @@ void TestContainer<Base>::rejectSkipped(std::uint32_t node) const {
 }
 
 template <class Base>
-folly::coro::Task<void> TestContainer<Base>::co_ensure(std::uint32_t node) {
+folly::coro::movable_task<void> TestContainer<Base>::co_ensure(
+    std::uint32_t node) {
   return state_->co_ensure(node);
 }
 
 template <class Base>
-folly::coro::Task<void> TestContainer<Base>::co_teardown() {
+folly::coro::movable_task<void> TestContainer<Base>::co_teardown() {
   return state_->co_teardown();
 }
 

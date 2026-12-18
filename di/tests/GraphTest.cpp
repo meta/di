@@ -62,7 +62,7 @@ struct IConn {
 };
 // Opts into awaited teardown through folly's co_cleanup CPO.
 struct Conn : IConn {
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Conn&&) {
     co_return;
@@ -74,7 +74,8 @@ struct ICache {
 struct Cache : ICache {
   explicit Cache(IConn&) {}
 };
-inline folly::coro::Task<std::unique_ptr<Cache>> makeCache(IConn& conn) {
+inline folly::coro::movable_task<std::unique_ptr<Cache>> makeCache(
+    IConn& conn) {
   co_return std::make_unique<Cache>(conn);
 }
 struct AsyncModule : di::Module<

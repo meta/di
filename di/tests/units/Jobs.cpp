@@ -27,7 +27,7 @@ class Jobs : public IJobs {
 
   // Records what its teardown sees: IApp (its consumer) already destroyed,
   // IMessenger (its dependency, in another unit) still alive.
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Jobs&& self) {
     self.log_->add(
@@ -42,7 +42,7 @@ class Jobs : public IJobs {
   IMessenger& messenger_;
 };
 
-folly::coro::Task<std::unique_ptr<Jobs>> makeJobs(
+folly::coro::movable_task<std::unique_ptr<Jobs>> makeJobs(
     const Config& config,
     IMessenger& messenger) {
   co_return std::make_unique<Jobs>(config, messenger);

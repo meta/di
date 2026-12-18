@@ -145,7 +145,7 @@ struct Session : IAccountSession {
   int account() const override {
     return id_;
   }
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Session&& self) {
     self.log_.add("cleanup Session " + std::to_string(self.id_));
@@ -157,7 +157,7 @@ struct Session : IAccountSession {
   Log log_;
 };
 // Account 13 fails to open.
-inline folly::coro::Task<std::unique_ptr<Session>>
+inline folly::coro::movable_task<std::unique_ptr<Session>>
 openSession(AccountId& id, IStore&, const Log& log) {
   if (id.id == 13) {
     throw std::runtime_error("cannot open account 13");
@@ -198,10 +198,10 @@ class AccountRegistry {
  public:
   explicit AccountRegistry(AccountFactory& factory) : factory_(factory) {}
 
-  folly::coro::Task<void> add(AccountId id) {
+  folly::coro::movable_task<void> add(AccountId id) {
     accounts_.emplace(id.id, co_await factory_.co_enter(id));
   }
-  folly::coro::Task<void> remove(int id) {
+  folly::coro::movable_task<void> remove(int id) {
     auto it = accounts_.find(id);
     if (it == accounts_.end()) {
       throw std::out_of_range("no account " + std::to_string(id));
@@ -217,7 +217,7 @@ class AccountRegistry {
     return accounts_.contains(id);
   }
 
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       AccountRegistry&& self) {
     while (!self.accounts_.empty()) {

@@ -292,7 +292,7 @@ struct TaskResult {
   using type = void;
 };
 template <class T>
-struct TaskResult<folly::coro::Task<T>> {
+struct TaskResult<folly::coro::movable_task<T>> {
   static constexpr bool isTask = true;
   using type = T;
 };

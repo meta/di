@@ -33,14 +33,14 @@ namespace {
 
 constexpr int kSettleRounds = 50;
 
-folly::coro::NowTask<void> settle() {
+folly::coro::now_task<void> settle() {
   for (int i = 0; i < kSettleRounds; ++i) {
     co_await folly::coro::co_reschedule_on_current_executor;
   }
 }
 
 // Builds on the test's own executor, so settle() drives the container.
-folly::coro::NowTask<di::BuildOptions> onCurrentExecutor() {
+folly::coro::now_task<di::BuildOptions> onCurrentExecutor() {
   co_return di::BuildOptions{
       .executor =
           folly::getKeepAliveToken(co_await folly::coro::co_current_executor)};
@@ -83,7 +83,7 @@ CO_TEST(AsyncScopeTest, OwnedHandleOutlivesTheEnteringCoroutine) {
   co_await c.co_build();
   auto& factory = c.get<t::RequestFactory>();
   std::optional<di::AsyncEntered<t::AsyncRequestScope>> registry;
-  co_await [&]() -> folly::coro::NowTask<void> {
+  co_await [&]() -> folly::coro::now_task<void> {
     registry.emplace(co_await factory.co_enter(t::Request{7}));
   }();
   EXPECT_EQ(registry->get<t::ILoaded>().requestId(), 7);
@@ -95,7 +95,7 @@ CO_TEST(AsyncScopeTest, OwnedHandleOutlivesTheEnteringCoroutine) {
 
 TEST(AsyncScopeDeathTest, DroppedWithoutTeardown) {
   EXPECT_DEATH(
-      folly::coro::blockingWait([]() -> folly::coro::NowTask<void> {
+      folly::coro::blockingWait([]() -> folly::coro::now_task<void> {
         di::Container<t::App> c{di::provide(t::Log{})};
         co_await c.co_build();
         auto scope =
@@ -110,7 +110,8 @@ CO_TEST(AsyncScopeTest, CoFnScopedNodeIsAwaited) {
   co_await c.co_build();
   const int id = co_await c.get<t::RequestFactory>().co_withScope(
       t::Request{3},
-      [](di::AsyncEntered<t::AsyncRequestScope>& s) -> folly::coro::Task<int> {
+      [](di::AsyncEntered<t::AsyncRequestScope>& s)
+          -> folly::coro::movable_task<int> {
         co_return s.get<t::ILoaded>().requestId();
       });
   EXPECT_EQ(id, 3);
@@ -123,7 +124,8 @@ CO_TEST(AsyncScopeTest, TeardownAwaitsScopedCoCleanup) {
   co_await c.co_build();
   co_await c.get<t::RequestFactory>().co_withScope(
       t::Request{1},
-      [&](di::AsyncEntered<t::AsyncRequestScope>&) -> folly::coro::Task<void> {
+      [&](di::AsyncEntered<t::AsyncRequestScope>&)
+          -> folly::coro::movable_task<void> {
         EXPECT_FALSE(log.has("cleanup Flushed"));
         co_return;
       });
@@ -139,7 +141,7 @@ CO_TEST(AsyncScopeTest, BodyFailureTearsDownThenRethrows) {
       co_await folly::coro::co_awaitTry(c.get<t::RequestFactory>().co_withScope(
           t::Request{1},
           [](di::AsyncEntered<t::AsyncRequestScope>&)
-              -> folly::coro::Task<void> {
+              -> folly::coro::movable_task<void> {
             throw std::runtime_error("boom");
             co_return;
           }));
@@ -160,7 +162,8 @@ CO_TEST(AsyncScopeTest, BuildFailureRollsBackWithStartupError) {
   EXPECT_TRUE(failed.exception().is_compatible_with<di::StartupError>());
   const int id = co_await factory.co_withScope(
       t::Request{2},
-      [](di::AsyncEntered<t::AsyncRequestScope>& s) -> folly::coro::Task<int> {
+      [](di::AsyncEntered<t::AsyncRequestScope>& s)
+          -> folly::coro::movable_task<int> {
         co_return s.get<t::ILoaded>().requestId();
       });
   EXPECT_EQ(id, 2);
@@ -173,18 +176,18 @@ CO_TEST(AsyncScopeTest, ContainerTeardownWaitsForLiveScopes) {
   auto& factory = c.get<t::RequestFactory>();
   folly::coro::Baton release;
   bool tornDown = false;
-  auto scope = [&]() -> folly::coro::NowTask<void> {
+  auto scope = [&]() -> folly::coro::now_task<void> {
     co_await factory.co_withScope(
         t::Request{1},
         [&](di::AsyncEntered<t::AsyncRequestScope>&)
-            -> folly::coro::Task<void> { co_await release; });
+            -> folly::coro::movable_task<void> { co_await release; });
   };
-  auto teardown = [&]() -> folly::coro::NowTask<void> {
+  auto teardown = [&]() -> folly::coro::now_task<void> {
     co_await settle();
     co_await folly::coro::co_cleanup(std::move(c));
     tornDown = true;
   };
-  auto script = [&]() -> folly::coro::NowTask<void> {
+  auto script = [&]() -> folly::coro::now_task<void> {
     co_await settle();
     co_await settle();
     EXPECT_FALSE(tornDown);
@@ -203,9 +206,8 @@ CO_TEST(AsyncScopeTest, ObserverSeesScopeBuildAndTeardown) {
   co_await c.co_build({.observer = recorder});
   co_await c.get<t::RequestFactory>().co_withScope(
       t::Request{1},
-      [](di::AsyncEntered<t::AsyncRequestScope>&) -> folly::coro::Task<void> {
-        co_return;
-      });
+      [](di::AsyncEntered<t::AsyncRequestScope>&)
+          -> folly::coro::movable_task<void> { co_return; });
   const auto& events = recorder->events;
   EXPECT_NE(
       std::find(

@@ -121,13 +121,13 @@ void expectEachDestroyedOnce(const t::Probe& probe, int nodes) {
 // this many rounds outlast the longest chain of resumptions in these graphs.
 constexpr int kSettleRounds = 50;
 
-folly::coro::NowTask<void> settle() {
+folly::coro::now_task<void> settle() {
   for (int i = 0; i < kSettleRounds; ++i) {
     co_await folly::coro::co_reschedule_on_current_executor;
   }
 }
 
-folly::coro::NowTask<di::BuildOptions> onCurrentExecutor() {
+folly::coro::now_task<di::BuildOptions> onCurrentExecutor() {
   co_return di::BuildOptions{
       .executor =
           folly::getKeepAliveToken(co_await folly::coro::co_current_executor)};
@@ -196,7 +196,7 @@ CO_TEST(AsyncContainerTest, BuildFrontier) {
     }
   }
   di::Container<t::MixedModule> c{di::provide(probe)};
-  auto release = [&]() -> folly::coro::NowTask<void> {
+  auto release = [&]() -> folly::coro::now_task<void> {
     for (int step = 0; step < 6; ++step) {
       co_await settle();
       const std::set<int> frontier = expectedFrontier(probe);
@@ -227,8 +227,8 @@ CO_TEST(AsyncContainerTest, StrandNeverOverlaps) {
   EXPECT_EQ(probe.state->maxActive.load(), 1);
 }
 
-// One thread is sequenced, so it may replace the strand. (folly::coro::Task
-// rejects InlineExecutor outright.)
+// One thread is sequenced, so it may replace the strand.
+// (folly::coro::movable_task rejects InlineExecutor outright.)
 CO_TEST(AsyncContainerTest, CustomExecutor) {
   t::Probe probe;
   folly::CPUThreadPoolExecutor pool(1);
@@ -246,7 +246,7 @@ namespace {
 
 // Baton-scripted co_cleanups: before each release, the cleanups in flight
 // are exactly the nodes whose consumers are all destroyed, up to the cap.
-folly::coro::NowTask<void> checkTeardownFrontier(
+folly::coro::now_task<void> checkTeardownFrontier(
     std::optional<std::size_t> cap) {
   t::Probe probe;
   folly::coro::Baton gates[4];
@@ -257,7 +257,7 @@ folly::coro::NowTask<void> checkTeardownFrontier(
   auto options = co_await onCurrentExecutor();
   options.maxConcurrentAsync = cap;
   co_await c.co_build(std::move(options));
-  auto release = [&]() -> folly::coro::NowTask<void> {
+  auto release = [&]() -> folly::coro::now_task<void> {
     for (int step = 0; step < 4; ++step) {
       co_await settle();
       const std::set<int> frontier =
@@ -336,10 +336,10 @@ CO_TEST(AsyncContainerTest, CoScopeExit) {
   t::Probe probe;
   {
     di::Container<t::MixedModule> c{di::provide(probe)};
-    auto body = [&]() -> folly::coro::Task<void> {
+    auto body = [&]() -> folly::coro::movable_task<void> {
       co_await folly::coro::co_scope_exit(
           [](di::Container<t::MixedModule>* container)
-              -> folly::coro::Task<void> {
+              -> folly::coro::movable_task<void> {
             co_await folly::coro::co_cleanup(std::move(*container));
           },
           &c);
@@ -355,10 +355,11 @@ CO_TEST(AsyncContainerTest, CoWithBuiltRethrowsAfterTeardown) {
   t::Probe probe;
   di::Container<t::MixedModule> c{di::provide(probe)};
   auto result = co_await folly::coro::co_awaitTry(
-      di::co_withBuilt(c, di::BuildOptions{}, [&]() -> folly::coro::Task<void> {
-        probe.add("body");
-        co_yield folly::coro::co_error(std::runtime_error("body failed"));
-      }));
+      di::co_withBuilt(
+          c, di::BuildOptions{}, [&]() -> folly::coro::movable_task<void> {
+            probe.add("body");
+            co_yield folly::coro::co_error(std::runtime_error("body failed"));
+          }));
   const auto* error = result.tryGetExceptionObject<std::runtime_error>();
   CO_ASSERT_NE(error, nullptr);
   EXPECT_STREQ(error->what(), "body failed");
@@ -374,7 +375,7 @@ CO_TEST(AsyncContainerTest, CoWithBuiltReturnsBodyResult) {
   di::Container<t::MixedModule> c{di::provide(probe)};
   co_await c.co_build();
   const int answer = co_await di::co_withBuilt(
-      c, [&]() -> folly::coro::Task<int> { co_return 42; });
+      c, [&]() -> folly::coro::movable_task<int> { co_return 42; });
   EXPECT_EQ(answer, 42);
   expectEachDestroyedOnce(probe, 6);
 }
@@ -443,10 +444,10 @@ CO_TEST(AsyncContainerTest, CoScopeExitBodyThrows) {
   t::Probe probe;
   {
     di::Container<t::MixedModule> c{di::provide(probe)};
-    auto body = [&]() -> folly::coro::Task<void> {
+    auto body = [&]() -> folly::coro::movable_task<void> {
       co_await folly::coro::co_scope_exit(
           [](di::Container<t::MixedModule>* container)
-              -> folly::coro::Task<void> {
+              -> folly::coro::movable_task<void> {
             co_await folly::coro::co_cleanup(std::move(*container));
           },
           &c);
@@ -468,14 +469,14 @@ CO_TEST(AsyncContainerTest, OverlappingTeardownWaitsForTheFirst) {
   }
   di::Container<t::CleanupDiamond> c{di::provide(probe)};
   co_await c.co_build(co_await onCurrentExecutor());
-  auto first = [&]() -> folly::coro::NowTask<void> {
+  auto first = [&]() -> folly::coro::now_task<void> {
     co_await folly::coro::co_cleanup(std::move(c));
   };
-  auto second = [&]() -> folly::coro::NowTask<void> {
+  auto second = [&]() -> folly::coro::now_task<void> {
     co_await folly::coro::co_cleanup(std::move(c));
     probe.add("second done");
   };
-  auto release = [&]() -> folly::coro::NowTask<void> {
+  auto release = [&]() -> folly::coro::now_task<void> {
     co_await settle();
     for (auto& gate : gates) {
       gate.post();
@@ -493,7 +494,7 @@ CO_TEST(AsyncContainerTest, CoWithBuiltSyncThrowingBody) {
   t::Probe probe;
   di::Container<t::MixedModule> c{di::provide(probe)};
   // Not a coroutine: it throws before any Task exists.
-  auto body = []() -> folly::coro::Task<void> {
+  auto body = []() -> folly::coro::movable_task<void> {
     throw std::runtime_error("sync");
   };
   auto result = co_await folly::coro::co_awaitTry(
@@ -508,14 +509,14 @@ namespace {
 
 // Builds AsyncBuildOnly with its two async factories finishing in `order`,
 // destroys it, and returns the destructions in log order.
-folly::coro::NowTask<std::vector<std::string>> destructionsAfter(
+folly::coro::now_task<std::vector<std::string>> destructionsAfter(
     std::vector<int> order) {
   t::Probe probe;
   folly::coro::Baton gates[3];
   probe.state->gates = {{1, &gates[1]}, {2, &gates[2]}};
   {
     di::Container<t::AsyncBuildOnly> c{di::provide(probe)};
-    auto release = [&]() -> folly::coro::NowTask<void> {
+    auto release = [&]() -> folly::coro::now_task<void> {
       for (const int k : order) {
         co_await settle();
         gates[k].post();
@@ -556,12 +557,12 @@ CO_TEST(AsyncContainerTest, CallerCancellationIsNotANodeFailure) {
   t::Probe probe;
   di::Container<t::CancellableModule> c{di::provide(probe)};
   folly::CancellationSource cancel;
-  auto build = [&]() -> folly::coro::Task<folly::Try<void>> {
+  auto build = [&]() -> folly::coro::movable_task<folly::Try<void>> {
     co_return co_await folly::coro::co_awaitTry(
         folly::coro::co_withCancellation(
             cancel.getToken(), c.co_build(co_await onCurrentExecutor())));
   };
-  auto cancelOnceSuspended = [&]() -> folly::coro::NowTask<void> {
+  auto cancelOnceSuspended = [&]() -> folly::coro::now_task<void> {
     co_await settle();
     cancel.requestCancellation();
   };
@@ -596,7 +597,7 @@ CO_TEST(AsyncContainerTest, CoWithBuiltSemiAwaitableBody) {
 namespace {
 
 // Holds 20's co_cleanup until the inner container has torn down 10.
-folly::coro::NowTask<void> releaseAfterInnerTeardown(
+folly::coro::now_task<void> releaseAfterInnerTeardown(
     const t::Probe& probe,
     folly::coro::Baton& gate) {
   for (int i = 0; i < 5000 && !lockedCount(probe, minus(10)); ++i) {

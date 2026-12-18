@@ -31,7 +31,7 @@ class ProductCount {
   // Refuses new products without waiting (an uncounted factory's teardown).
   void stop() noexcept;
   // Refuses new products, then completes once every product is destroyed.
-  folly::coro::Task<void> co_stop();
+  folly::coro::movable_task<void> co_stop();
 
   static void releaseFrom(void* count) noexcept;
 

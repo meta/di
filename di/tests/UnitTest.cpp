@@ -43,7 +43,7 @@ TEST(UnitTest, RootBuildsAcrossUnits) {
   t::Config config;
   const auto log = config.log;
   di::Container<t::AppModule> c{di::provide(config)};
-  folly::coro::blockingWait([&]() -> folly::coro::NowTask<void> {
+  folly::coro::blockingWait([&]() -> folly::coro::now_task<void> {
     co_await c.co_build();
     EXPECT_EQ(c.get<t::IApp>().run(), 42);
     EXPECT_EQ(c.get<t::IMessenger>().send(), 42);
@@ -89,7 +89,7 @@ TEST(UnitTest, DiamondSplicesOnce) {
 TEST(UnitTest, TeardownOrderSpansModules) {
   t::Config config;
   di::Container<t::AppModule> c{di::provide(config)};
-  folly::coro::blockingWait([&]() -> folly::coro::NowTask<void> {
+  folly::coro::blockingWait([&]() -> folly::coro::now_task<void> {
     co_await c.co_build();
     co_await folly::coro::co_cleanup(std::move(c));
   }());
@@ -130,7 +130,7 @@ TEST(UnitTest, ObserversSeeTheWholeGraph) {
   t::Config config;
   auto recorder = di::StartupRecorder::make();
   di::Container<t::AppModule> c{di::provide(config)};
-  folly::coro::blockingWait([&]() -> folly::coro::NowTask<void> {
+  folly::coro::blockingWait([&]() -> folly::coro::now_task<void> {
     co_await c.co_build({.observer = recorder});
     co_await folly::coro::co_cleanup(std::move(c));
   }());
@@ -223,7 +223,7 @@ TEST(UnitTest, SyncFailureRollsBack) {
 TEST(UnitTest, RebuildAfterTeardown) {
   t::Config config;
   di::Container<t::EarlyApp> c{di::provide(config)};
-  folly::coro::blockingWait([&]() -> folly::coro::NowTask<void> {
+  folly::coro::blockingWait([&]() -> folly::coro::now_task<void> {
     // co_cleanup tears the container down in place, ready to build again.
     // NOLINTBEGIN(bugprone-use-after-move)
     for (int i = 0; i < 2; ++i) {

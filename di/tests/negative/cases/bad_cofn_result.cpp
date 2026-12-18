@@ -28,7 +28,7 @@ template <int K>
 using LeafBind = di::Bind<I<K>, Leaf<K>, di::Ctor<>>;
 template <int K, int D>
 using DepBind = di::Bind<I<K>, Dep<K, D>, di::Ctor<I<D>&>>;
-inline folly::coro::Task<int> makeAsyncInt(I<0>&) {
+inline folly::coro::movable_task<int> makeAsyncInt(I<0>&) {
   co_return 0;
 }
 struct CoFnBadResult : di::Module<

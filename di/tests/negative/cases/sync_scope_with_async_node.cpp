@@ -19,7 +19,7 @@ struct RequestInfo : IRequestInfo {
   explicit RequestInfo(Request&) {}
 };
 struct Loaded {};
-inline folly::coro::Task<Loaded> load() {
+inline folly::coro::movable_task<Loaded> load() {
   co_return Loaded{};
 }
 struct RequestScope : di::Module<

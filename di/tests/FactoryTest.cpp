@@ -27,14 +27,14 @@ namespace {
 
 constexpr int kSettleRounds = 50;
 
-folly::coro::NowTask<void> settle() {
+folly::coro::now_task<void> settle() {
   for (int i = 0; i < kSettleRounds; ++i) {
     co_await folly::coro::co_reschedule_on_current_executor;
   }
 }
 
 // Builds on the test's own executor, so settle() drives the container.
-folly::coro::NowTask<di::BuildOptions> onCurrentExecutor() {
+folly::coro::now_task<di::BuildOptions> onCurrentExecutor() {
   co_return di::BuildOptions{
       .executor =
           folly::getKeepAliveToken(co_await folly::coro::co_current_executor)};
@@ -44,7 +44,7 @@ folly::coro::NowTask<di::BuildOptions> onCurrentExecutor() {
 
 CO_TEST(FactoryTest, CallsBuildFreshProductsWithRuntimeArguments) {
   di::Container<t::FactoryModule> c{di::provide(t::Log{})};
-  co_await di::co_withBuilt(c, {}, [&]() -> folly::coro::Task<void> {
+  co_await di::co_withBuilt(c, {}, [&]() -> folly::coro::movable_task<void> {
     auto& factory = c.get<t::ConnFactory>();
     auto x = factory(t::Endpoint{"x", 1});
     auto y = factory(t::Endpoint{"y", 2});
@@ -57,7 +57,7 @@ CO_TEST(FactoryTest, CallsBuildFreshProductsWithRuntimeArguments) {
 
 CO_TEST(FactoryTest, ProductsReadTheFactoryDependencies) {
   di::Container<t::FactoryModule> c{di::provide(t::Log{})};
-  co_await di::co_withBuilt(c, {}, [&]() -> folly::coro::Task<void> {
+  co_await di::co_withBuilt(c, {}, [&]() -> folly::coro::movable_task<void> {
     EXPECT_EQ(c.get<t::IClient>().describe(), "a:1@9");
     co_return;
   });
@@ -70,11 +70,11 @@ CO_TEST(FactoryTest, TeardownWaitsForLiveProducts) {
   auto& factory = c.get<t::ConnFactory>();
   auto held = factory(t::Endpoint{"held", 1});
   bool tornDown = false;
-  auto teardown = [&]() -> folly::coro::NowTask<void> {
+  auto teardown = [&]() -> folly::coro::now_task<void> {
     co_await folly::coro::co_cleanup(std::move(c));
     tornDown = true;
   };
-  auto script = [&]() -> folly::coro::NowTask<void> {
+  auto script = [&]() -> folly::coro::now_task<void> {
     co_await settle();
     EXPECT_FALSE(tornDown);
     EXPECT_THROW(factory(t::Endpoint{"late", 2}), di::StoppedError);
@@ -92,7 +92,7 @@ CO_TEST(FactoryTest, ProductReleasedOnAnotherThreadEndsTeardown) {
   co_await c.co_build(co_await onCurrentExecutor());
   auto& factory = c.get<t::ConnFactory>();
   auto held = factory(t::Endpoint{"held", 1});
-  auto release = [&]() -> folly::coro::NowTask<void> {
+  auto release = [&]() -> folly::coro::now_task<void> {
     co_await settle();
     // Teardown is waiting for `held`: the factory already refuses calls.
     EXPECT_THROW(factory(t::Endpoint{"late", 2}), di::StoppedError);
@@ -113,7 +113,7 @@ TEST(FactoryTest, UncountedUniquePtrFactory) {
 
 CO_TEST(FactoryTest, OverrideChangesTheProduct) {
   di::Container<t::HarnessModule> c{di::provide(t::Log{})};
-  co_await di::co_withBuilt(c, {}, [&]() -> folly::coro::Task<void> {
+  co_await di::co_withBuilt(c, {}, [&]() -> folly::coro::movable_task<void> {
     EXPECT_EQ(
         c.get<t::ConnFactory>()(t::Endpoint{"o", 4})->describe(), "other o");
     co_return;

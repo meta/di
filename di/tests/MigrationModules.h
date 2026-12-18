@@ -48,13 +48,13 @@ struct AsyncMigStore : IMigStore {
   int get(int key) const override {
     return 2 * key;
   }
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       AsyncMigStore&&) {
     co_await folly::coro::co_reschedule_on_current_executor;
   }
 };
-inline folly::coro::Task<std::unique_ptr<AsyncMigStore>> makeMigStore(
+inline folly::coro::movable_task<std::unique_ptr<AsyncMigStore>> makeMigStore(
     IMigClock&) {
   co_await folly::coro::co_reschedule_on_current_executor;
   co_return std::make_unique<AsyncMigStore>();

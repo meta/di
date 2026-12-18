@@ -384,12 +384,13 @@ struct FakeRecipe {
   void (*build)(
       di::detail::Slot& self,
       const std::vector<di::detail::Slot*>& requests) = nullptr;
-  folly::coro::Task<void> (*buildAsync)(
+  folly::coro::movable_task<void> (*buildAsync)(
       di::detail::Slot& self,
       std::vector<di::detail::Slot*> requests) = nullptr;
   void (*release)(di::detail::Slot& self) = nullptr;
   // A counted factory fake's teardown step.
-  folly::coro::Task<void> (*cleanupAsync)(di::detail::Slot& self) = nullptr;
+  folly::coro::movable_task<void> (*cleanupAsync)(di::detail::Slot& self) =
+      nullptr;
   // The base nodes it requests: edges of the test's graph.
   std::vector<std::uint32_t> deps;
   std::vector<di::detail::Slot*> requests;
@@ -422,7 +423,7 @@ struct FakeOps {
   }
   // The frame owns `requests`, so the proxies outlive the factory's await.
   template <class... R, std::size_t... I>
-  static folly::coro::Task<void> buildAsyncWith(
+  static folly::coro::movable_task<void> buildAsyncWith(
       di::detail::Slot* self,
       std::vector<di::detail::Slot*> r,
       di::detail::List<R...>,
@@ -431,7 +432,7 @@ struct FakeOps {
         *self,
         Recipe::adopt(co_await Recipe::factory(di::detail::Arg<R>{r[I]}...)));
   }
-  static folly::coro::Task<void> buildAsync(
+  static folly::coro::movable_task<void> buildAsync(
       di::detail::Slot& self,
       std::vector<di::detail::Slot*> requests) {
     return buildAsyncWith(
@@ -1134,7 +1135,7 @@ class TestContainer {
   }
 
   template <class T>
-  folly::coro::Task<di::detail::KeyObject<T>&> co_get() {
+  folly::coro::movable_task<di::detail::KeyObject<T>&> co_get() {
     rejectTransient<T>();
     constexpr std::uint32_t i = Storage::template nodeOf<T>();
     co_await co_ensure(i);
@@ -1202,7 +1203,7 @@ class TestContainer {
     return di::detail::makeFrom<di::detail::KeyObject<T>>(s);
   }
 
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       TestContainer&& c) {
     return c.co_teardown();
@@ -1367,8 +1368,8 @@ class TestContainer {
   void* mockNode(std::uint32_t node, std::uint64_t mockType);
   const di::detail::Slot& readySlot(std::uint32_t node);
   void rejectSkipped(std::uint32_t node) const;
-  folly::coro::Task<void> co_ensure(std::uint32_t node);
-  folly::coro::Task<void> co_teardown();
+  folly::coro::movable_task<void> co_ensure(std::uint32_t node);
+  folly::coro::movable_task<void> co_teardown();
 
   Storage storage_;
   // A unique_ptr, so test TUs never need the type.

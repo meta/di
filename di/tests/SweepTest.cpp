@@ -62,7 +62,7 @@ void expectDependentsFirstTeardown(const t::Log& log, int failAt) {
   }
 }
 
-folly::coro::NowTask<void> failEveryNode(di::BuildOptions options) {
+folly::coro::now_task<void> failEveryNode(di::BuildOptions options) {
   for (int k = 0; k < t::kNodes; ++k) {
     t::Log log;
     log.state->failAt = k;

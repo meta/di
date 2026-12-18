@@ -134,7 +134,7 @@ struct BuildPolicy {
   runSync(const NodeSteps& s, void* c, NodeId n) {
     return invoke(s.build, c, n);
   }
-  static folly::coro::Task<void>
+  static folly::coro::movable_task<void>
   runAsync(const NodeSteps& s, void* c, NodeId n) {
     return s.buildAsync(c, n);
   }
@@ -163,7 +163,7 @@ struct TeardownPolicy {
   runSync(const NodeSteps& s, void* c, NodeId n) {
     return invoke(s.destroy, c, n);
   }
-  static folly::coro::Task<void>
+  static folly::coro::movable_task<void>
   runAsync(const NodeSteps& s, void* c, NodeId n) {
     return s.cleanupAsync(c, n);
   }
@@ -326,7 +326,7 @@ class PhaseRun {
   }
 
   // Always joins every started step, even if driving the phase itself throws.
-  folly::coro::Task<void> run() {
+  folly::coro::movable_task<void> run() {
     std::optional<Watchdog> watchdog;
     if (deadline_) {
       watchdog.emplace(*deadline_, onDeadline());
@@ -418,7 +418,7 @@ class PhaseRun {
     return static_cast<std::size_t>(std::count(active, active + nodes, true));
   }
 
-  folly::coro::NowTask<void> drive() {
+  folly::coro::now_task<void> drive() {
     while (true) {
       noteExternalStop();
       if (launchReadyAsync()) {
@@ -460,9 +460,9 @@ class PhaseRun {
   }
 
   template <class T>
-  folly::coro::Task<T> onStepExecutor(
+  folly::coro::movable_task<T> onStepExecutor(
       std::uint32_t n,
-      folly::coro::Task<T> task) {
+      folly::coro::movable_task<T> task) {
     if (!stepExecutors_[n]) {
       co_return co_await tracked(n, *control_, std::move(task));
     }
@@ -472,10 +472,10 @@ class PhaseRun {
 
   // Runs on the step's executor, so the registry records its thread.
   template <class T>
-  folly::coro::Task<T> tracked(
+  folly::coro::movable_task<T> tracked(
       std::uint32_t n,
       const folly::Executor& executor,
-      folly::coro::Task<T> task) {
+      folly::coro::movable_task<T> task) {
     std::optional<Running> running;
     if (tracksSteps_) {
       running.emplace(registry_, n, executor);
@@ -483,7 +483,7 @@ class PhaseRun {
     co_return co_await std::move(task);
   }
 
-  static folly::coro::Task<folly::exception_wrapper> stepTask(
+  static folly::coro::movable_task<folly::exception_wrapper> stepTask(
       folly::exception_wrapper (*run)(const NodeSteps&, void*, NodeId),
       const NodeSteps* step,
       void* container,
@@ -565,7 +565,7 @@ class PhaseRun {
   // Runs on the control executor between steps; the steps themselves run on
   // the node's executor. Catches its own failures: nothing escapes into the
   // scope.
-  folly::coro::Task<void> runAsync(std::uint32_t n) {
+  folly::coro::movable_task<void> runAsync(std::uint32_t n) {
     const NodeSteps& step = steps_[n];
     const NodeId id{n};
     bool failed = false;
@@ -616,7 +616,7 @@ class PhaseRun {
   }
 
   // The sync step of a launched node; a teardown announces its destructor.
-  folly::coro::NowTask<folly::exception_wrapper>
+  folly::coro::now_task<folly::exception_wrapper>
   destroyThenRun(std::uint32_t n, const NodeSteps& step, NodeId id) {
     if constexpr (!Policy::kStopsAtFirstFailure) {
       traceNodeStart(module_, n, StepPhase::Destroy);
@@ -626,7 +626,7 @@ class PhaseRun {
         n, stepTask(&Policy::runSync, &step, container_, id));
   }
 
-  folly::coro::Task<void> drain(std::uint32_t n) {
+  folly::coro::movable_task<void> drain(std::uint32_t n) {
     traceNodeStart(module_, n, StepPhase::Drain);
     notify([&](Observer& o) { o.onDrainStarted(event(n)); });
     auto drained = co_await folly::coro::co_awaitTry(
@@ -717,7 +717,7 @@ class PhaseRun {
 
 namespace {
 
-folly::coro::NowTask<void> runTeardownAs(
+folly::coro::now_task<void> runTeardownAs(
     NodeTable table,
     std::span<const NodeSteps> steps,
     void* container,
@@ -757,7 +757,7 @@ folly::coro::NowTask<void> runTeardownAs(
 
 } // namespace
 
-folly::coro::NowTask<std::vector<NodeId>> runBuild(
+folly::coro::now_task<std::vector<NodeId>> runBuild(
     NodeTable table,
     std::span<const NodeSteps> steps,
     void* container,
@@ -840,7 +840,7 @@ folly::coro::NowTask<std::vector<NodeId>> runBuild(
       std::move(failures.secondary)));
 }
 
-folly::coro::NowTask<void> runTeardown(
+folly::coro::now_task<void> runTeardown(
     NodeTable table,
     std::span<const NodeSteps> steps,
     void* container,

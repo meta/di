@@ -88,7 +88,7 @@ class CleanupNode : public I<K> {
  public:
   explicit CleanupNode(const Log& log, I<D>&...) : log_(log), lifetime_(log) {}
 
-  friend folly::coro::Task<void> tag_invoke(
+  friend folly::coro::movable_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       CleanupNode&& self) {
     self.log_.add("c" + std::to_string(K));
@@ -109,7 +109,7 @@ class AsyncNode : public I<K> {
   Lifetime<K> lifetime_;
 };
 
-inline folly::coro::Task<void> spinUntilCancelled() {
+inline folly::coro::movable_task<void> spinUntilCancelled() {
   try {
     while (true) {
       co_await folly::coro::sleep(std::chrono::milliseconds(1));
@@ -119,7 +119,7 @@ inline folly::coro::Task<void> spinUntilCancelled() {
 }
 
 template <int K, int... D>
-folly::coro::Task<std::unique_ptr<AsyncNode<K>>>
+folly::coro::movable_task<std::unique_ptr<AsyncNode<K>>>
 makeAsync(const Log& log, di::Background& background, I<D>&...) {
   background.add(spinUntilCancelled());
   co_await folly::coro::sleep(std::chrono::milliseconds(1));
