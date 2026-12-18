@@ -10,7 +10,7 @@
 #include <glog/logging.h>
 #include <gtest/gtest.h>
 
-// The tests' main in the CMake build, as folly's test/common/TestMain.cpp
+// The tests' main in the CMake build, as folly's testing/common/TestMain.cpp
 // without its Tpx argsfile parsing: ctest passes arguments directly. gtest
 // takes its flags first, then folly initializes logging, flags and singletons
 // as it does for a service.
