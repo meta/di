@@ -38,7 +38,7 @@ class Database {
     events_.add("~Database");
   }
 
-  friend folly::coro::NowTask<void> tag_invoke(
+  friend folly::coro::now_task<void> tag_invoke(
       folly::coro::co_cleanup_fn,
       Database&& self) {
     co_await folly::coro::sleep(std::chrono::milliseconds(1));
@@ -49,7 +49,7 @@ class Database {
   Events events_;
 };
 
-inline folly::coro::Task<std::unique_ptr<Database>> connectDatabase(
+inline folly::coro::movable_task<std::unique_ptr<Database>> connectDatabase(
     const Events& events) {
   co_await folly::coro::sleep(std::chrono::milliseconds(5));
   events.add("Database connected");
@@ -100,7 +100,7 @@ class CacheRefresher {
   }
 
  private:
-  static folly::coro::Task<void> loop(Events events) {
+  static folly::coro::movable_task<void> loop(Events events) {
     while (true) {
       ++events.state->refreshes;
       co_await folly::coro::sleep(std::chrono::milliseconds(1));
@@ -169,7 +169,7 @@ every exit path, including an exception from the body:
 ```cpp
 di::Container<server::ServerModule> app{di::provide(events)};
 std::string reply = co_await di::co_withBuilt(
-    app, di::BuildOptions{}, [&]() -> folly::coro::Task<std::string> {
+    app, di::BuildOptions{}, [&]() -> folly::coro::movable_task<std::string> {
       co_return app.get<server::Server>().serve();
     });
 ```
@@ -204,7 +204,7 @@ auto [built, cancelled] = co_await folly::coro::collectAll(
     folly::coro::co_awaitTry(
         folly::coro::co_withCancellation(
             shutdown.getToken(), app.co_build())),
-    [&]() -> folly::coro::NowTask<void> {
+    [&]() -> folly::coro::now_task<void> {
       // What a SIGTERM handler does.
       shutdown.requestCancellation();
       co_return;

@@ -345,30 +345,32 @@ Six remote calls a typical server makes at startup, each an async factory
 
 <!-- example: Pitch.h#server_startup -->
 ```cpp
-inline folly::coro::Task<std::unique_ptr<Config>> loadConfig() {
+inline folly::coro::movable_task<std::unique_ptr<Config>> loadConfig() {
   co_await remoteCall(kConfigMs);
   co_return std::make_unique<Config>();
 }
-inline folly::coro::Task<std::unique_ptr<Discovery>> discover(const Config&) {
+inline folly::coro::movable_task<std::unique_ptr<Discovery>> discover(
+    const Config&) {
   co_await remoteCall(kDiscoveryMs);
   co_return std::make_unique<Discovery>();
 }
-inline folly::coro::Task<std::unique_ptr<AuthToken>> fetchToken(Discovery&) {
+inline folly::coro::movable_task<std::unique_ptr<AuthToken>> fetchToken(
+    Discovery&) {
   co_await remoteCall(kAuthMs);
   co_return std::make_unique<AuthToken>();
 }
-inline folly::coro::Task<std::unique_ptr<ThriftClients>> connectClients(
+inline folly::coro::movable_task<std::unique_ptr<ThriftClients>> connectClients(
     Discovery&,
     AuthToken&) {
   co_await remoteCall(kClientsMs);
   co_return std::make_unique<ThriftClients>();
 }
-inline folly::coro::Task<std::unique_ptr<Database>> connectDatabase(
+inline folly::coro::movable_task<std::unique_ptr<Database>> connectDatabase(
     const Config&) {
   co_await remoteCall(kDatabaseMs);
   co_return std::make_unique<Database>();
 }
-inline folly::coro::Task<std::unique_ptr<Cache>> warmCache(Database&) {
+inline folly::coro::movable_task<std::unique_ptr<Cache>> warmCache(Database&) {
   co_await remoteCall(kCacheMs);
   co_return std::make_unique<Cache>();
 }

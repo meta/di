@@ -26,7 +26,7 @@ class Cache {
 
 struct Database {};
 
-inline folly::coro::Task<std::unique_ptr<Database>> connectDatabase(
+inline folly::coro::movable_task<std::unique_ptr<Database>> connectDatabase(
     const Events&,
     Cache&) {
   co_await folly::coro::sleep(std::chrono::milliseconds(1));
@@ -105,7 +105,7 @@ startup:
 // A dependency that never answers: discovery waits until it is cancelled.
 struct Discovery {};
 
-inline folly::coro::Task<std::unique_ptr<Discovery>> discover() {
+inline folly::coro::movable_task<std::unique_ptr<Discovery>> discover() {
   co_await folly::coro::sleep(std::chrono::hours(1));
   co_return std::make_unique<Discovery>();
 }
@@ -147,7 +147,7 @@ its own timer thread, without stopping anything:
 // Slow but not stuck: a warm-up that takes longer than it should.
 struct WarmCache {};
 
-inline folly::coro::Task<std::unique_ptr<WarmCache>> warmUp() {
+inline folly::coro::movable_task<std::unique_ptr<WarmCache>> warmUp() {
   co_await folly::coro::sleep(std::chrono::milliseconds(200));
   co_return std::make_unique<WarmCache>();
 }
