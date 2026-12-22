@@ -66,7 +66,7 @@ prints.
 | No constructor matches the recipe | `T` has no constructor taking (`T`) | recipe site |  | `ctor_mismatch`, `ctor_mismatch_private_fields`, `template_unconstructible` |
 | `using Deps` without a constructor taking it | `T` declares `using Deps = di_diag_test::Deps0` but no constructor taking it | recipe site |  | `deps_no_ctor` |
 | An aggregate that cannot be injected field by field | `T` cannot be brace-initialized from exactly its fields | recipe site |  | `count_mismatch`, `c_array_field`, `ref_to_shared_ptr_field` |
-| A `di::CoFn` factory's result | the `di::CoFn` factory for `T` must return a `folly::coro::Task` of it, of `std::unique_ptr` or of `std::shared_ptr` | recipe site |  | `bad_cofn_result`, `cofn_pinned_result` |
+| A `di::CoFn` factory's result | the `di::CoFn` factory for `T` must return a `folly::coro::movable_task` of it, of `std::unique_ptr` or of `std::shared_ptr` | recipe site |  | `bad_cofn_result`, `cofn_pinned_result` |
 | A request that is not injectable | `T` asks for `T` by value, which is not injectable | recipe site |  | `value_unbound` |
 
 ## Requests
