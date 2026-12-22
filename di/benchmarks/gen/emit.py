@@ -206,7 +206,7 @@ def _async_factories(graph: Graph) -> str:
         )
         args = ", ".join(f"p{i}" for i in range(len(node.deps)))
         out.append(
-            f"inline folly::coro::Task<std::unique_ptr<{node.impl}>> make{node.index}({params}) "
+            f"inline folly::coro::movable_task<std::unique_ptr<{node.impl}>> make{node.index}({params}) "
             f"{{ co_return std::make_unique<{node.impl}>({args}); }}"
         )
     return "\n".join(out)
@@ -301,7 +301,7 @@ def _emit_hand_async(graph: Graph) -> str:
         args = _hand_args(graph, n, "g.")
         if n.is_async:
             lines.append(
-                f"[[gnu::noinline]] static folly::coro::Task<void> build{n.index}(Graph& g) "
+                f"[[gnu::noinline]] static folly::coro::movable_task<void> build{n.index}(Graph& g) "
                 f"{{ g.c{n.index} = co_await make{n.index}({args}); }}"
             )
         else:
@@ -309,7 +309,7 @@ def _emit_hand_async(graph: Graph) -> str:
                 f"[[gnu::noinline]] static void build{n.index}(Graph& g) "
                 f"{{ g.c{n.index} = std::make_shared<{n.impl}>({args}); }}"
             )
-    lines.append("static folly::coro::Task<void> buildAll(Graph& g) {")
+    lines.append("static folly::coro::movable_task<void> buildAll(Graph& g) {")
     lines += [
         f"  co_await build{n.index}(g);" if n.is_async else f"  build{n.index}(g);"
         for n in graph.nodes
@@ -401,7 +401,7 @@ def _emit_lazy(graph: Graph) -> str:
     body.append(_engine_module(graph))
     if is_async:
         run = (
-            "return folly::coro::blockingWait([&]() -> folly::coro::Task<int> { "
+            "return folly::coro::blockingWait([&]() -> folly::coro::movable_task<int> { "
             f"int v = (co_await c.co_get<{root}>()).f(); "
             "co_await folly::coro::co_cleanup(std::move(c)); co_return v; }());"
         )
