@@ -35,7 +35,7 @@ binding matches shared storage.
 ## Async shape (Phase 2)
 
 `async`: fan-in-4 graphs where a share of the nodes are `di::CoFn` factories
-returning `folly::coro::Task<std::unique_ptr<C>>`; hand-wired code awaits the
+returning `folly::coro::movable_task<std::unique_ptr<C>>`; hand-wired code awaits the
 same factories, one coroutine per node. Run 2026-10-20 with `--async-fraction`
 0.1, 0.5 and 1.0. `engine_linear` passes for
 each: per-binding overhead over hand-wired is flat in N.
