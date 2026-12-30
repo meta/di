@@ -7,13 +7,18 @@
 
 #include <algorithm>
 #include <chrono>
+#include <condition_variable>
+#include <iterator>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include <di/Bind.h>
+#include <di/ContainerImpl.h>
 #include <di/HangDetector.h>
+#include <di/Module.h>
 #include <di/tests/AsyncTestModules.h>
 #include <folly/coro/Baton.h>
 #include <folly/coro/Cleanup.h>
@@ -60,6 +65,76 @@ std::shared_ptr<di::HangDetector> detectorFor(
   return std::make_shared<di::HangDetector>(
       threshold,
       [collected](const di::HangReport& report) { collected->add(report); });
+}
+
+class DestructorGate {
+ public:
+  void recordReport() {
+    {
+      const std::lock_guard lock(mutex_);
+      ++reports_;
+    }
+    changed_.notify_one();
+  }
+
+  void wait() {
+    std::unique_lock lock(mutex_);
+    const auto deadline =
+        std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    if (changed_.wait_until(lock, deadline, [&] { return reports_ > 0; })) {
+      // Keep the step in flight for additional watchdog scans after the report.
+      const auto rescanDeadline =
+          std::chrono::steady_clock::now() + milliseconds(40);
+      changed_.wait_until(lock, std::min(deadline, rescanDeadline), [&] {
+        return reports_ > 1;
+      });
+    }
+  }
+
+ private:
+  std::mutex mutex_;
+  std::condition_variable changed_;
+  int reports_{0};
+};
+
+struct DestructorGateInput {
+  std::shared_ptr<DestructorGate> gate;
+};
+
+class ReportedDestructor : public t::I<1> {
+ public:
+  explicit ReportedDestructor(const DestructorGateInput& input)
+      : gate_(input.gate) {}
+  ~ReportedDestructor() override {
+    gate_->wait();
+  }
+
+ private:
+  std::shared_ptr<DestructorGate> gate_;
+};
+
+struct GatedDestructorModule : di::Module<
+                                   t::SyncBind<0>,
+                                   di::Bind<
+                                       t::I<1>,
+                                       ReportedDestructor,
+                                       di::Ctor<const DestructorGateInput&>>,
+                                   di::Instance<t::Probe>,
+                                   di::Instance<DestructorGateInput>> {};
+
+std::shared_ptr<di::HangDetector> destructorDetectorFor(
+    const std::shared_ptr<Collected>& collected,
+    const std::shared_ptr<DestructorGate>& gate) {
+  return std::make_shared<di::HangDetector>(
+      milliseconds(20), [collected, gate](const di::HangReport& report) {
+        collected->add(report);
+        if (std::ranges::any_of(report.steps, [](const di::HangStep& step) {
+              return step.phase == di::StepPhase::Destroy &&
+                  step.key == "di_async_test::I<1>";
+            })) {
+          gate->recordReport();
+        }
+      });
 }
 
 folly::coro::now_task<void> postAfter(
@@ -113,9 +188,11 @@ CO_TEST(HangDetectorTest, BlockedDependentsAreListed) {
 
 CO_TEST(HangDetectorTest, StuckDestructorIsReported) {
   auto collected = std::make_shared<Collected>();
+  auto gate = std::make_shared<DestructorGate>();
   t::Probe probe;
-  di::Container<t::SleepyModule> c{di::provide(probe)};
-  co_await c.co_build({.observer = detectorFor(milliseconds(20), collected)});
+  di::Container<GatedDestructorModule> c{
+      di::provide(probe), di::provide(DestructorGateInput{gate})};
+  co_await c.co_build({.observer = destructorDetectorFor(collected, gate)});
   co_await folly::coro::co_cleanup(std::move(c));
   const auto steps = collected->stepsFor("di_async_test::I<1>");
   CO_ASSERT_EQ(steps.size(), 1u);
@@ -125,10 +202,12 @@ CO_TEST(HangDetectorTest, StuckDestructorIsReported) {
 // A graph with no async teardown step may be torn down by its destructor.
 CO_TEST(HangDetectorTest, StuckDestructorWithoutCleanupIsReported) {
   auto collected = std::make_shared<Collected>();
+  auto gate = std::make_shared<DestructorGate>();
   {
     t::Probe probe;
-    di::Container<t::SleepyModule> c{di::provide(probe)};
-    co_await c.co_build({.observer = detectorFor(milliseconds(20), collected)});
+    di::Container<GatedDestructorModule> c{
+        di::provide(probe), di::provide(DestructorGateInput{gate})};
+    co_await c.co_build({.observer = destructorDetectorFor(collected, gate)});
   }
   const auto steps = collected->stepsFor("di_async_test::I<1>");
   CO_ASSERT_EQ(steps.size(), 1u);
